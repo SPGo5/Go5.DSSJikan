@@ -1,8 +1,8 @@
 <!--
   ════════════════════════════════════════════════════════════
-  DSS HOUR 時 (the 12 hours of a day) — SPGo PORTAL — DESIGN SYSTEM RULES FOR CLAUDE
+  DSS JIKAN 時間 (Jikan = hours: the 12 hours of a day) — SPGo PORTAL — DESIGN SYSTEM RULES FOR CLAUDE
   ════════════════════════════════════════════════════════════
-  Independent app (repo Go5.DSSHour), spun off from Kosame DSS (its "Hours" button opens this app, the same way it opens Kami).
+  Independent app (repo Go5.DSSJikan), spun off from Kosame DSS (its "Hours" button opens this app, the same way it opens Kami).
   Part of the SPGo design system, sibling of GYO, Kosame DSS and Kami.
   Shared design (colours, fonts, buttons, pop-ups, date picker, header, footer):
     https://spgo5.github.io/Go5.SHARED/spgo-core.css   spgo-core.js   spgo-extras.js
@@ -13,23 +13,27 @@
      An app may only OVERRIDE the colours, and every override MUST carry a comment "OVERRIDE of the shared pressable-button rule".
      Overrides in this page: the quick date buttons (.hr-quick button, same as Kosame).
   2. DATE PICKER = SPGo.datePicker (shared). Never build a local one.
-  3. HEADER = <div class="sp-header"> (texts/logo in app-header.txt).  FOOTER = <div class="sp-footer" data-stat="visits_hour">.
+  3. HEADER = <div class="sp-header"> (texts/logo in app-header.txt).  FOOTER = <div class="sp-footer" data-stat="visits_jikan">.
   4. POP-UP = shared .sp-pop / .sp-pop-card / .sp-pop-x (X at the top right).
   5. NEVER redeclare spgo-core.js globals with let/const/var. Assign only.
   6. NEVER call updateProfileCorner() inside a portal's setHomeState() override.
   7. Buttons are never red. Warnings in text use the shared .warning-text.
 
   HOW IT WORKS
-  - Kosame's "🕖 Hours" button opens  ../Go5.DSSHour/index.html?from=kosame&y=YYYY&m=M&d=D  -> this page skips the splash and shows the
+  - Kosame's "🕖 Hours" button opens  ../Go5.DSSJikan/index.html?from=kosame&y=YYYY&m=M&d=D  -> this page skips the splash and shows the
     12 hours of that date. The back button returns to  ../Go5.DSSKosame/index.html?resume=1&y=…&m=…&d=…  (Kosame's date picker shows that date).
   - Opened on its own (no ?from=kosame): login -> splash -> date selection -> the 12 hours.
   - Tier 1 only (like before). Everyone else gets a "DST subscription's required" message. The backend checks the tier too (action=hour).
   - Backend (same Apps Script web app as Kosame): action=stars&y&m&d (the date block on top) and action=hour&y&m&d&h=<branch char>&email=…
     (Kosame_DSS_Hour.gs). Hour list: /Go5.SHARED/hours.txt. Good = blue, bad = red, OK mark = blue box (shared CSS .star-cols).
   - Sign-in is shared with the other apps (same browser storage on spgo5.github.io): if you are logged in to Kosame you are logged in here.
-  - Google sign-in redirect address = this page's address → add  https://spgo5.github.io/Go5.DSSHour/index.html  to
+  - Google sign-in redirect address = this page's address → add  https://spgo5.github.io/Go5.DSSJikan/index.html  to
     "Authorized redirect URIs" in Google Cloud Console (only needed when someone signs in on this page itself).
-  - Visit counter uses Stats sheet key "visits_hour" (add the row to enable).
+  - Visit counter uses Stats sheet key "visits_jikan" (add the row to enable).
+  - HOUR BUTTON COLOURS: when the grid loads, all 12 hours are read first, then each button is coloured by the rules in jikan-rules.txt
+    (this repo): colours, the words searched (破 貴登 乙 🆗 ...), and the rules (top / bottom / border). Edit that txt file, not this page.
+    The two-tone button is an OVERRIDE of the shared pressable-button rule (backgrounds only, via --hr-top / --hr-bot).
+  - CURRENT HOUR: when the date shown is today, the hour you are in glows (colour + text from jikan-rules.txt, section 4) and pops slightly.
   ════════════════════════════════════════════════════════════
 -->
 <!DOCTYPE html>
@@ -41,20 +45,20 @@
   <meta name="darkreader-lock">
   <meta name="theme-color" content="#00004a">
   <link rel="manifest" href="manifest.json">
-  <title>DSS Hour 時</title>
-  <meta name="apple-mobile-web-app-title" content="Hour 時">
+  <title>DSS Jikan 時間</title>
+  <meta name="apple-mobile-web-app-title" content="Jikan 時間">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="application-name" content="Hour 時">
+  <meta name="application-name" content="Jikan 時間">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300&family=Klee+One&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Corinthia&family=Iansui&display=swap" rel="stylesheet">
-  <meta property="og:title" content="DSS Hour 時 · DS (iii) Ajisai">
+  <meta property="og:title" content="DSS Jikan 時間 · DS (iii) Ajisai">
   <meta property="og:image" content="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png">
   <link rel="icon" type="image/png" href="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png">
   <link rel="apple-touch-icon" href="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png">
   <link rel="stylesheet" href="https://spgo5.github.io/Go5.SHARED/spgo-core.css">
 <style>
-/* ── Hour-specific CSS only (everything else is shared) ── */
+/* ── Jikan-specific CSS only (everything else is shared) ── */
 #logout-popup button.btn-blue { border-color: rgba(0,191,255,0.4); color: rgba(0,191,255,0.85); }
 #screen-hour-login { background: linear-gradient(180deg, #000073 0%, #00004a 100%); justify-content: center; padding: 40px 24px; text-align: center; }
 .sp-header[data-home] .sp-header-logo { cursor: pointer; }   /* logo on the inner screens: back to the previous page */
@@ -112,6 +116,21 @@
 .hr-hours-grid { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .hr-hour { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 2px 10px; border-radius: 12px; font: inherit; }   /* look = the shared pressable-button rule (sp-btn) */
 .hr-hour:disabled { opacity: 0.5; }
+/* Two-tone button (OVERRIDE of the shared pressable-button rule: only the colours; set by jikan-rules.txt through --hr-top / --hr-bot) */
+.hr-hour.hr-two { background: var(--hr-top, var(--btn-bg)) top / 100% 46px no-repeat, var(--hr-bot, var(--btn-bg)) bottom / 100% calc(100% - 46px) no-repeat; }
+.hr-hour { position: relative; }
+.hr-hour .hr-hour-han { color: var(--hr-top-fg, #f5f0e8); }
+.hr-hour .hr-hour-time { color: var(--hr-bot-fg, var(--color-gloss-hv)); }
+.hr-hour .hr-hour-extra { color: var(--hr-bot-fg, var(--color-gloss-en)); }
+.hr-hour .hr-emo { color: #fff; opacity: 1; filter: none; font-size: 13px; line-height: 1.2; }   /* sunrise / noon / sunset... emojis are never dimmed */
+.hr-hour .hr-emo-txt { color: inherit; }
+.hr-cell { position: relative; min-width: 0; }
+.hr-cell.hr-pad { margin-bottom: 20px; }
+.hr-cell > .hr-hour { width: 100%; }
+.hr-hours-grid { align-items: start; }
+.hr-now-label { position: absolute; left: -4px; right: -4px; top: calc(100% + 4px); text-align: center; white-space: nowrap; font-family: 'Cinzel', serif; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--hr-now, #ccff00); text-shadow: 0 0 8px rgba(204,255,0,0.55); }
+.hr-hour.hr-now { z-index: 3; transform: scale(1.07); box-shadow: 0 0 14px 5px rgba(var(--hr-now-rgb, 204,255,0), 0.9), 0 0 32px 10px rgba(var(--hr-now-rgb, 204,255,0), 0.45), inset 0 1px 0 rgba(255,255,255,0.25); animation: hrNow 2.2s ease-in-out infinite; }
+@keyframes hrNow { 0%, 100% { box-shadow: 0 0 12px 4px rgba(var(--hr-now-rgb, 204,255,0), 0.8), 0 0 26px 8px rgba(var(--hr-now-rgb, 204,255,0), 0.35), inset 0 1px 0 rgba(255,255,255,0.25); } 50% { box-shadow: 0 0 20px 7px rgba(var(--hr-now-rgb, 204,255,0), 1), 0 0 42px 14px rgba(var(--hr-now-rgb, 204,255,0), 0.55), inset 0 1px 0 rgba(255,255,255,0.25); } }
 .hr-hour .hr-hour-han { font-family: var(--font-han); font-size: 28px; line-height: 1.1; color: #f5f0e8; }
 .hr-hour { min-height: 92px; }
 .hr-hour .hr-hour-time, .hr-hour .hr-hour-extra { font-family: 'Crimson Pro', serif; font-size: 12px; line-height: 1.25; text-align: center; color: var(--color-gloss-hv); }
@@ -205,13 +224,13 @@
 
 <!-- LOGIN -->
 <div id="screen-hour-login" class="screen active" data-screen-name="Login">
-  <div class="sp-header" data-header="app-header.txt" data-name="DSS Hour 時" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
+  <div class="sp-header" data-header="app-header.txt" data-name="DSS Jikan 時間" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
   <div class="card" onclick="startGoogleLogin()" style="max-width:320px;width:100%;justify-content:center;gap:12px;cursor:pointer;">
     <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
     <span style="font-family:'Cinzel',serif;font-size:14px;color:white;">Sign in with Google</span>
   </div>
   <div id="login-error-hour" style="color:#ff8a80;font-size:13px;margin-top:16px;display:none;max-width:320px;text-align:center;"></div>
-  <div class="sp-footer" data-stat="visits_hour"></div>
+  <div class="sp-footer" data-stat="visits_jikan"></div>
 </div>
 
 <!-- VERIFYING -->
@@ -221,13 +240,13 @@
 </div>
 
 <!-- SPLASH -->
-<div id="screen-hour-splash" class="screen" style="padding:0; position:relative; overflow:hidden;" data-screen-name="Hour">
+<div id="screen-hour-splash" class="screen" style="padding:0; position:relative; overflow:hidden;" data-screen-name="Jikan">
   <div id="hour-splash-bg" class="sp-splash-bg" style="position:absolute; inset:0; z-index:0;"></div>
   <div style="position:absolute; inset:0; background: rgba(0,0,50,0.45); z-index:1;"></div>
   <div style="position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100dvh; padding: 40px 20px; text-align:center;" onclick="hourEnter()">
     <div class="brand brand--lg" style="margin-bottom:30px;">
-      <div class="brand-title">DSS Hour 時</div>
-      <img class="brand-logo" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Hour">
+      <div class="brand-title">DSS Jikan 時間</div>
+      <img class="brand-logo" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Jikan">
       <div class="brand-sub">DS (iii) Ajisai</div>
     </div>
     <div style="font-family:'IM Fell English',serif; font-size:18px; font-style:italic; color:rgba(255,245,220,0.8);">Tap anywhere to enter</div>
@@ -235,13 +254,13 @@
 </div>
 
 <!-- DATE SELECTION (only when opened on its own, or from Kosame without a date) -->
-<div id="screen-hour-main" class="screen sp-has-bg" data-screen-name="Hour">
+<div id="screen-hour-main" class="screen sp-has-bg" data-screen-name="Jikan">
   <div class="sp-page-bg"></div>
   <div class="sp-page-bg-dim"></div>
   <div class="inner-header" id="hr-back-row" style="max-width:420px; width:100%; display:none;">
     <button class="back-btn" type="button" onclick="hrBackToKosame()">‹<span class="back-btn-label">Kosame DSS</span></button>
   </div>
-  <div class="sp-header" data-header="app-header.txt" data-name="DSS Hour 時" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
+  <div class="sp-header" data-header="app-header.txt" data-name="DSS Jikan 時間" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
   <div class="hr-quick-row">
     <div class="hr-quick"><button class="sp-btn" type="button" onclick="hrQuick(-1)">T-1</button><div class="hr-quick-date" id="hr-qd-m1"></div></div>
     <div class="hr-quick hr-today"><button class="sp-btn" type="button" onclick="hrQuick(0)">Today</button><div class="hr-quick-date" id="hr-qd-0"></div></div>
@@ -251,7 +270,7 @@
   <div class="section-divider section-divider--major"></div>
   <div id="hr-picker" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
   <button class="sp-btn hr-go" id="hr-go" type="button" onclick="hrGo()">Show Hours</button>
-  <div class="sp-footer" data-stat="visits_hour"></div>
+  <div class="sp-footer" data-stat="visits_jikan"></div>
 </div>
 
 <!-- HOURS: pick one of the 12 hours -->
@@ -259,21 +278,21 @@
   <div class="sp-page-bg"></div>
   <div class="sp-page-bg-dim"></div>
   <div class="inner-header"><button class="back-btn" type="button" onclick="hrBackFromHours()">‹<span class="back-btn-label" id="hr-hours-back-label"></span></button></div>
-  <div class="sp-header" data-home data-header="app-header.txt" data-name="DSS Hour 時" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
+  <div class="sp-header" data-home data-header="app-header.txt" data-name="DSS Jikan 時間" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
   <div class="hr-result-wrap">
     <div class="hr-info" id="hr-hours-info"></div>
     <div class="section-divider section-divider--major"></div>
     <div class="hr-hours-grid" id="hr-hours-grid"></div>
   </div>
-  <div class="sp-footer" data-stat="visits_hour"></div>
+  <div class="sp-footer" data-stat="visits_jikan"></div>
 </div>
 
 <!-- ONE HOUR -->
-<div id="screen-hour-hour" class="screen sp-has-bg" data-screen-name="Hour result">
+<div id="screen-hour-hour" class="screen sp-has-bg" data-screen-name="Jikan result">
   <div class="sp-page-bg"></div>
   <div class="sp-page-bg-dim"></div>
   <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hour-hours')">‹<span class="back-btn-label">Hours</span></button></div>
-  <div class="sp-header" data-home data-header="app-header.txt" data-name="DSS Hour 時" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
+  <div class="sp-header" data-home data-header="app-header.txt" data-name="DSS Jikan 時間" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
   <div class="hr-result-wrap">
     <div class="hr-info" id="hr-hour-info"></div>
     <div class="section-divider section-divider--major"></div>
@@ -290,7 +309,7 @@
       <div class="hr-qmdj-100f" id="hr-qmdj-100f"></div>
     </div>
   </div>
-  <div class="sp-footer" data-stat="visits_hour"></div>
+  <div class="sp-footer" data-stat="visits_jikan"></div>
 </div>
 
 <!-- Message pop-up (X top right; the dark area also closes it) -->
@@ -309,7 +328,7 @@
 <script src="https://spgo5.github.io/Go5.SHARED/spgo-extras.js"></script>
 <script>
 // ================================================================
-// DSS Hour 時 — the 12 hours of a day (spun off from Kosame DSS)
+// DSS Jikan 時間 — the 12 hours of a day (spun off from Kosame DSS)
 // ================================================================
 function renderScreen(screenId) {
   document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
@@ -596,29 +615,167 @@ function hrLoadHours() {
 }
 function hrHourInfo(han) { for (let i = 0; i < hrHoursList.length; i++) if (hrHoursList[i][0] === han) return hrHoursList[i]; return [han, '', '']; }
 
-// Checks the date with the backend first (so an unknown date gives a message, not an empty list), then shows the 12 hours
+// ── Colour rules (jikan-rules.txt; the built-in copy below is used if the file is missing) ──
+const HR_RULES_BUILTIN = "# jikan-rules.txt (Go5.DSSJikan) \u2014 how the 12 hour buttons are coloured.\n# When the 12 buttons are loaded the app first reads the result of every hour, then colours each button by the rules below.\n# A button has 3 parts:  TOP (the Chinese character)  \u00b7  BOTTOM (time + extra text)  \u00b7  BORDER.\n# # = note. Keep the  |  between the fields. If this file is missing or has a mistake the page uses its built-in copy of these same rules.\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 1. COLOURS \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# color | name | background | text colour (optional)\n#   background = a hex colour, or  standard  = the normal blue button colour.\n#   text colour = only fill it if the normal light text is hard to read on that background (e.g. dark text on yellow).\ncolor | standard | standard\ncolor | blue     | standard\ncolor | yellow   | #f2c230 | #1a1400\ncolor | green    | #2fb457 | #04200f\ncolor | gray     | #5d6275\ncolor | purple   | #a64dff\ncolor | lime     | #ccff00 | #1a2000\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 2. WORDS TO SEARCH FOR \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# term | name | text         (the same name on several lines = any of them counts;  *  = \"has any content\")\nterm | break | \u7834\nterm | noble | \u8cb4\u767b\nterm | yi    | \u4e59\nterm | ok    | \ud83c\udd97\nterm | any   | *\n#\n# Where the words are searched (the side of the hour result):\n#   left  = the good side   \u00b7   right = the bad side (the OK emoji also appears here when the hour has no bad stars)\n#   f100  = the 100F block  \u00b7   qmdj  = the QMDJ part of the hour\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 3. RULES \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# rule | part | condition | colour\n#   part      = top / bottom / border\n#   condition = side:term   e.g.  left:noble     ( !  in front = NOT,  e.g.  !right:break )\n#               several with  &  = all must be true, e.g.  left:yi & right:ok      always = every time\n#   Rules are read from the top. For each part the FIRST rule that fits is used, so put the special cases first.\n#\n# TOP\nrule | top | left:noble | yellow\nrule | top | left:yi    | green\nrule | top | always     | standard\n# BOTTOM\nrule | bottom | left:yi & right:ok | blue\nrule | bottom | left:yi            | standard\nrule | bottom | right:break        | gray\nrule | bottom | right:ok           | blue\nrule | bottom | always             | standard\n# BORDER\nrule | border | f100:any | purple\nrule | border | always   | standard\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 4. CURRENT HOUR \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# When the date shown is today, the button of the hour you are in glows in this colour (the colour named \"lime\" above)\n# and the text below it is shown. 23:00-01:00 is \u5b50 of the NEXT day, so at 23:xx it lights up on tomorrow's list.\ncurrent | colour | lime\ncurrent | text   | Current hour\n";
+const HR_BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
+let hrRules = null;
+function hrParseRules(txt) {
+  const R = { colors: {}, terms: {}, rules: [], cur: { colour: 'lime', text: 'Current hour' } };
+  String(txt || '').split(/\r?\n/).forEach(function (l) {
+    l = l.trim(); if (!l || l.charAt(0) === '#') return;
+    const p = l.split('|').map(function (x) { return x.trim(); });
+    if (p[0] === 'color' && p[1]) R.colors[p[1]] = { bg: p[2] || 'standard', fg: p[3] || '' };
+    else if (p[0] === 'term' && p[1] && p[2]) (R.terms[p[1]] = R.terms[p[1]] || []).push(p[2]);
+    else if (p[0] === 'rule' && p[1] && p[2] && p[3]) R.rules.push({ part: p[1], cond: p[2], colour: p[3] });
+    else if (p[0] === 'current' && p[1] && p[2]) R.cur[p[1]] = p[2];
+  });
+  return R;
+}
+hrRules = hrParseRules(HR_RULES_BUILTIN);
+function hrLoadRules() {
+  return fetch('jikan-rules.txt', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }).then(function (txt) {
+    if (!txt) return;
+    const R = hrParseRules(txt);
+    if (R.rules.length && Object.keys(R.colors).length) hrRules = R;
+  });
+}
+function hrSideText(data, side) {
+  const j = function (a) { return (a || []).join('\n'); };
+  if (side === 'left') return j(data.good);
+  if (side === 'right') return j(data.bad);
+  if (side === 'f100') return j(data.f100);
+  if (side === 'qmdj') return j(data.qmdjLeft) + '\n' + j(data.qmdjRight);
+  return '';
+}
+function hrCondTrue(cond, data) {
+  if (/^always$/i.test(cond)) return true;
+  return cond.split('&').every(function (c) {
+    c = c.trim(); let neg = false;
+    if (c.charAt(0) === '!') { neg = true; c = c.slice(1).trim(); }
+    const k = c.split(':'), side = (k[0] || '').trim(), term = (k[1] || '').trim();
+    const words = hrRules.terms[term] || [];
+    const txt = hrSideText(data, side);
+    const hit = words.some(function (w) { return w === '*' ? txt.replace(/\s+/g, '') !== '' : txt.indexOf(w) !== -1; });
+    return neg ? !hit : hit;
+  });
+}
+function hrPick(part, data) {
+  for (let i = 0; i < hrRules.rules.length; i++) {
+    const r = hrRules.rules[i];
+    if (r.part === part && hrCondTrue(r.cond, data)) return hrRules.colors[r.colour] || null;
+  }
+  return null;
+}
+function hrHexRgb(h) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return null;
+  const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function hrIsColour(c) { return c && c.bg && c.bg !== 'standard' && !!hrHexRgb(c.bg); }
+function hrColourButton(b, data) {
+  ['--hr-top', '--hr-bot', '--hr-top-fg', '--hr-bot-fg'].forEach(function (k) { b.style.removeProperty(k); });
+  b.classList.remove('hr-two'); b.style.borderColor = ''; b.style.borderWidth = ''; b.style.removeProperty('--btn-glow');
+  if (!data || data.error) return;
+  const top = hrPick('top', data), bot = hrPick('bottom', data), bor = hrPick('border', data);
+  if (hrIsColour(top)) { b.style.setProperty('--hr-top', 'linear-gradient(' + top.bg + ',' + top.bg + ')'); if (top.fg) b.style.setProperty('--hr-top-fg', top.fg); }
+  if (hrIsColour(bot)) { b.style.setProperty('--hr-bot', 'linear-gradient(' + bot.bg + ',' + bot.bg + ')'); if (bot.fg) b.style.setProperty('--hr-bot-fg', bot.fg); }
+  b.classList.toggle('hr-two', hrIsColour(top) || hrIsColour(bot));
+  if (hrIsColour(bor)) { b.style.borderColor = bor.bg; b.style.borderWidth = '2.5px'; const rgb = hrHexRgb(bor.bg); b.style.setProperty('--btn-glow', rgb.join(',')); }
+}
+
+// ── The hour you are in now (only when the date shown is today) ──
+function hrNowTarget() {
+  const n = new Date(), h = n.getHours();
+  let day = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  if (h >= 23) day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);   // 23:00-01:00 = 子 of the next day
+  return { y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate(), branch: HR_BRANCHES.charAt(Math.floor(((h + 1) % 24) / 2)) };
+}
+function hrMarkNow() {
+  const grid = document.getElementById('hr-hours-grid');
+  if (!grid) return;
+  grid.querySelectorAll('.hr-now-label').forEach(function (e) { e.remove(); });
+  grid.querySelectorAll('.hr-now').forEach(function (e) { e.classList.remove('hr-now'); });
+  grid.querySelectorAll('.hr-pad').forEach(function (e) { e.classList.remove('hr-pad'); });
+  const t = hrNowTarget();
+  if (!hrCurrent || t.y !== hrCurrent.y || t.m !== hrCurrent.m || t.d !== hrCurrent.d) return;
+  const cells = Array.prototype.slice.call(grid.children);
+  const idx = cells.findIndex(function (c) { return c.getAttribute('data-branch') === t.branch; });
+  if (idx < 0) return;
+  const col = hrRules.colors[hrRules.cur.colour] || hrRules.colors.lime || { bg: '#ccff00' };
+  const rgb = hrHexRgb(col.bg) || [204, 255, 0];
+  grid.style.setProperty('--hr-now-rgb', rgb.join(','));
+  grid.style.setProperty('--hr-now', col.bg);
+  const cols = 4, row = Math.floor(idx / cols);
+  cells.forEach(function (c, i) { if (Math.floor(i / cols) === row) c.classList.add('hr-pad'); });
+  cells[idx].querySelector('.hr-hour').classList.add('hr-now');
+  const lab = document.createElement('div'); lab.className = 'hr-now-label'; lab.textContent = hrRules.cur.text || 'Current hour';
+  cells[idx].appendChild(lab);
+}
+setInterval(function () { if (hrCurrent && document.querySelector('.screen.active') && document.querySelector('.screen.active').id === 'screen-hour-hours') hrMarkNow(); }, 30000);
+
+// One hour of the backend (cached); cb(data) gets the reply or {error}
+function hrFetchHour(cur, branch, cb) {
+  const key = hrKey(cur) + '|' + branch;
+  if (hrHourCache[key]) { cb(hrHourCache[key]); return; }
+  gasJsonp('action=hour&y=' + cur.y + '&m=' + cur.m + '&d=' + cur.d + '&h=' + encodeURIComponent(branch) + '&email=' + encodeURIComponent(hrSavedEmail()), function (data) {
+    if (data && !data.error) hrHourCache[key] = data;
+    cb(data || { error: 'empty' });
+  }, function (err) { cb({ error: String(err) }); }, 25000);
+}
+
+// Emoji of the extra text (🌅 sunrise...) is shown in its own span so it is never dimmed
+function hrExtraEl(text) {
+  const t = document.createElement('div'); t.className = 'hr-hour-extra';
+  const m = /^(\p{Extended_Pictographic}️?)\s*(.*)$/u.exec(text);
+  if (m) {
+    const e = document.createElement('span'); e.className = 'hr-emo'; e.textContent = m[1]; t.appendChild(e);
+    if (m[2]) { t.appendChild(document.createTextNode(' ')); const x = document.createElement('span'); x.className = 'hr-emo-txt'; x.textContent = m[2]; t.appendChild(x); }
+  } else t.textContent = text;
+  return t;
+}
+
+// Checks the date with the backend first (so an unknown date gives a message, not an empty list), then reads all 12 hours,
+// colours the buttons by jikan-rules.txt and shows them.
+var hrReady = null;      // the hour list + the rules file are loaded before the first grid is built
 function hrOpenHours(y, m, d) {
   if (hrBusy) return;
   hrSetBusy(true);
+  (hrReady || Promise.resolve()).then(function () { hrOpenHoursGo(y, m, d); });
+}
+function hrOpenHoursGo(y, m, d) {
   hrLoadStars(y, m, d, function (data) {
-    hrSetBusy(false);
-    if (data && data.error === 'no_year') { hrShowPop('Not available yet', '', 'The data for ' + (data.year || y) + ' is not available yet. Please check back later.'); return; }
-    if (data && data.error === 'no_date') { hrShowPop('Date not found', '', 'No data was found for this date in ' + y + '.'); return; }
-    if (data && data.error === 'bad_date') { hrShowPop('Invalid date', '', 'Please choose a valid date.'); return; }
-    hrCurrent = { y: y, m: m, d: d };      // a failed date block (data.error) only leaves the top part plain; the hours still work
-    document.getElementById('hr-hours-back-label').textContent = hrDirect ? 'Kosame DSS' : 'Date';
-    goTo('screen-hour-hours');
-    hrBuildInfo(document.getElementById('hr-hours-info'), hrInfoData());
-    const grid = document.getElementById('hr-hours-grid');
-    grid.innerHTML = '';
+    if (data && data.error === 'no_year') { hrSetBusy(false); hrShowPop('Not available yet', '', 'The data for ' + (data.year || y) + ' is not available yet. Please check back later.'); return; }
+    if (data && data.error === 'no_date') { hrSetBusy(false); hrShowPop('Date not found', '', 'No data was found for this date in ' + y + '.'); return; }
+    if (data && data.error === 'bad_date') { hrSetBusy(false); hrShowPop('Invalid date', '', 'Please choose a valid date.'); return; }
+    const cur = { y: y, m: m, d: d };
+    hrBusyShow('Scanning hours');
+    const results = {}; let left = hrHoursList.length, tierFail = false;
     hrHoursList.forEach(function (x) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'sp-btn hr-hour';
-      const han = document.createElement('div'); han.className = 'hr-hour-han'; han.textContent = x[0]; b.appendChild(han);
-      if (x[1]) { const t = document.createElement('div'); t.className = 'hr-hour-time'; t.textContent = x[1]; b.appendChild(t); }
-      if (x[2]) { const t = document.createElement('div'); t.className = 'hr-hour-extra'; t.textContent = x[2]; b.appendChild(t); }
-      b.onclick = function () { hrOpenHour(x[0]); };
-      grid.appendChild(b);
+      hrFetchHour(cur, x[0], function (r) {
+        results[x[0]] = r;
+        if (r && r.error === 'tier') tierFail = true;
+        if (--left > 0) return;
+        hrSetBusy(false);
+        if (tierFail) { hrTierOK(); return; }
+        hrCurrent = cur;      // a failed date block (data.error) only leaves the top part plain; the hours still work
+        document.getElementById('hr-hours-back-label').textContent = hrDirect ? 'Kosame DSS' : 'Date';
+        goTo('screen-hour-hours');
+        hrBuildInfo(document.getElementById('hr-hours-info'), hrInfoData());
+        const grid = document.getElementById('hr-hours-grid');
+        grid.innerHTML = '';
+        hrHoursList.forEach(function (x) {
+          const cell = document.createElement('div'); cell.className = 'hr-cell'; cell.setAttribute('data-branch', x[0]);
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'sp-btn hr-hour';
+          const han = document.createElement('div'); han.className = 'hr-hour-han'; han.textContent = x[0]; b.appendChild(han);
+          if (x[1]) { const t = document.createElement('div'); t.className = 'hr-hour-time'; t.textContent = x[1]; b.appendChild(t); }
+          if (x[2]) b.appendChild(hrExtraEl(x[2]));
+          b.onclick = function () { hrOpenHour(x[0]); };
+          hrColourButton(b, results[x[0]]);
+          cell.appendChild(b);
+          grid.appendChild(cell);
+        });
+        hrMarkNow();
+      });
     });
   });
 }
@@ -843,8 +1000,8 @@ function hrStart() {
     onPick: function () { hrGo(); }
   });
   hrUpdateQuickLabels();
-  hrLoadDict(); hrLoadColors(); hrLoadHours();
-  SPGo.splash({ list: 'splashes.txt', fallback: [], key: 'hour_last_splash', splash: 'hour-splash-bg' });
+  hrLoadDict(); hrLoadColors(); hrReady = Promise.all([hrLoadHours(), hrLoadRules()]);
+  SPGo.splash({ list: 'splashes.txt', fallback: [], key: 'jikan_last_splash', splash: 'hour-splash-bg' });
   SPGo.footer();
   SPGo.header();
   checkOAuthReturn();
