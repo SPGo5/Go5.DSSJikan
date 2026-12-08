@@ -31,7 +31,7 @@
     "Authorized redirect URIs" in Google Cloud Console (only needed when someone signs in on this page itself).
   - Visit counter uses Stats sheet key "visits_jikan" (add the row to enable).
   - HOUR BUTTON COLOURS: when the grid loads, all 12 hours are read first, then each button is coloured by the rules in jikan-rules.txt
-    (this repo): colours, the words searched (破 貴登 乙 🆗 ...), and the rules (top / bottom / border). Edit that txt file, not this page.
+    (this repo): one line per rule — the word, where it is searched, the part of the button and the #hex colour are on the same line. Edit that txt file, not this page.
     The two-tone button is an OVERRIDE of the shared pressable-button rule (backgrounds only, via --hr-top-c / --hr-bot-c, fading from top to bottom).
   - CURRENT HOUR: when the date shown is today, the hour you are in glows (colour + text from jikan-rules.txt, section 4) and pops slightly.
   ════════════════════════════════════════════════════════════
@@ -113,7 +113,7 @@
 .hr-12do .hr-han { font-size: 36px; font-family: var(--font-han-2); }
 
 /* ── Hours (Tier 1) ── */
-.hr-hours-grid { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.hr-hours-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .hr-hour { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 2px 10px; border-radius: 12px; font: inherit; }   /* look = the shared pressable-button rule (sp-btn) */
 .hr-hour:disabled { opacity: 0.5; }
 /* Two-tone button (OVERRIDE of the shared pressable-button rule: only the colours; set by jikan-rules.txt through --hr-top-c / --hr-bot-c) */
@@ -131,6 +131,14 @@
 .hr-hours-grid { align-items: start; }
 .hr-now-label { position: absolute; left: -4px; right: -4px; top: calc(100% + 4px); white-space: nowrap; --note-color: var(--hr-now, #ccff00); }   /* font / size come from the shared .sp-note; only the colour is set */
 .hr-grid-note { margin: 0 0 12px; }
+/* ALL 12 buttons have the same height (the height of the ones with an emoji line); the time never wraps */
+.hr-hour { height: 104px; overflow: visible; }
+.hr-hour .hr-hour-time { white-space: nowrap; font-size: clamp(10px, 3vw, 12px); }
+.hr-hour .hr-hour-extra { min-height: 18px; white-space: nowrap; }
+/* current hour of today, shown right under the header on the first screen */
+.hr-now-card { width: 100%; display: flex; justify-content: center; min-height: 104px; margin: 4px 0 26px; }
+.hr-now-card .hr-cell { width: min(48%, 200px); }
+.hr-more { width: 100%; max-width: 420px; margin: 6px 0 4px; }
 .hr-hour.hr-now { z-index: 3; transform: scale(1.07); box-shadow: 0 0 14px 5px rgba(var(--hr-now-rgb, 204,255,0), 0.9), 0 0 32px 10px rgba(var(--hr-now-rgb, 204,255,0), 0.45), inset 0 1px 0 rgba(255,255,255,0.25); animation: hrNow 2.2s ease-in-out infinite; }
 @keyframes hrNow { 0%, 100% { box-shadow: 0 0 12px 4px rgba(var(--hr-now-rgb, 204,255,0), 0.8), 0 0 26px 8px rgba(var(--hr-now-rgb, 204,255,0), 0.35), inset 0 1px 0 rgba(255,255,255,0.25); } 50% { box-shadow: 0 0 20px 7px rgba(var(--hr-now-rgb, 204,255,0), 1), 0 0 42px 14px rgba(var(--hr-now-rgb, 204,255,0), 0.55), inset 0 1px 0 rgba(255,255,255,0.25); } }
 .hr-hour .hr-hour-han { font-family: var(--font-han); font-size: 28px; line-height: 1.1; color: #f5f0e8; }
@@ -263,6 +271,12 @@
     <button class="back-btn" type="button" onclick="hrBackToKosame()">‹<span class="back-btn-label">Kosame DSS</span></button>
   </div>
   <div class="sp-header" data-header="app-header.txt" data-name="DSS Jikan 時間" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
+  <div class="hr-now-card" id="hr-now-card"></div>
+  <div class="section-divider section-divider--major"></div>
+  <div class="hr-more">
+    <div class="sp-section-title">To view other hours of today, or hours of other dates</div>
+    <svg class="sp-chevrons" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg>
+  </div>
   <div class="hr-quick-row">
     <div class="hr-quick"><button class="sp-btn" type="button" onclick="hrQuick(-1)">T-1</button><div class="hr-quick-date" id="hr-qd-m1"></div></div>
     <div class="hr-quick hr-today"><button class="sp-btn" type="button" onclick="hrQuick(0)">Today</button><div class="hr-quick-date" id="hr-qd-0"></div></div>
@@ -560,6 +574,7 @@ function hourEnter() {
   hrFsEnter();
   if (!hrTierOK()) { goTo('screen-hour-main'); return; }
   goTo('screen-hour-main');
+  hrLoadNowCard();
   document.getElementById('hr-back-row').style.display = hrFromKosame() ? 'flex' : 'none';
   hrUpdateQuickLabels();
 }
@@ -619,17 +634,15 @@ function hrLoadHours() {
 function hrHourInfo(han) { for (let i = 0; i < hrHoursList.length; i++) if (hrHoursList[i][0] === han) return hrHoursList[i]; return [han, '', '']; }
 
 // ── Colour rules (jikan-rules.txt; the built-in copy below is used if the file is missing) ──
-const HR_RULES_BUILTIN = "# jikan-rules.txt (Go5.DSSJikan) \u2014 how the 12 hour buttons are coloured.\n# When the 12 buttons are loaded the app first reads the result of every hour, then colours each button by the rules below.\n# A button has 3 parts:  TOP (the Chinese character)  \u00b7  BOTTOM (time + extra text)  \u00b7  BORDER.\n# # = note. Keep the  |  between the fields. If this file is missing or has a mistake the page uses its built-in copy of these same rules.\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 1. COLOURS \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# color | name | background | text colour (optional)\n#   background = a hex colour, or  standard  = the normal blue button colour.\n#   text colour = only fill it if the normal light text is hard to read on that background (e.g. dark text on yellow).\ncolor | standard | standard\ncolor | blue     | standard\ncolor | yellow   | #f2c230 | #1a1400\ncolor | green    | #2fb457 | #04200f\ncolor | gray     | #5d6275\ncolor | purple   | #a64dff\ncolor | lime     | #ccff00 | #1a2000\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 2. WORDS TO SEARCH FOR \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# term | name | text         (the same name on several lines = any of them counts;  *  = \"has any content\")\nterm | break | \u7834\nterm | noble | \u8cb4\u767b\nterm | yi    | \u4e59\nterm | ok    | \ud83c\udd97\nterm | any   | *\n#\n# Where the words are searched (the side of the hour result):\n#   left  = the good side   \u00b7   right = the bad side (the OK emoji also appears here when the hour has no bad stars)\n#   f100  = the 100F block  \u00b7   qmdj  = the QMDJ part of the hour\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 3. RULES \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# rule | part | condition | colour\n#   part      = top / bottom / border\n#   condition = side:term   e.g.  left:noble     ( !  in front = NOT,  e.g.  !right:break )\n#               several with  &  = all must be true, e.g.  left:yi & right:ok      always = every time\n#   Rules are read from the top. For each part the FIRST rule that fits is used, so put the special cases first.\n#\n# TOP\nrule | top | left:noble | yellow\nrule | top | left:yi    | green\nrule | top | always     | standard\n# BOTTOM\nrule | bottom | left:yi & right:ok | blue\nrule | bottom | left:yi            | standard\nrule | bottom | right:break        | gray\nrule | bottom | right:ok           | blue\nrule | bottom | always             | standard\n# BORDER\nrule | border | f100:any | purple\nrule | border | always   | standard\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 4. CURRENT HOUR \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# When the date shown is today, the button of the hour you are in glows in this colour (the colour named \"lime\" above)\n# and the text below it is shown. 23:00-01:00 is \u5b50 of the NEXT day, so at 23:xx it lights up on tomorrow's list.\ncurrent | colour | lime\ncurrent | text   | Current hour\n";
+const HR_RULES_BUILTIN = "# jikan-rules.txt (Go5.DSSJikan) \u2014 colours of the 12 hour buttons.\n#\n# HOW TO READ IT:  one line = one rule. The word, the colour and the part of the button are all on the SAME line.\n# To change a colour: find the line with your word and change the #hex on that line. Nothing else to look up.\n#\n#   part   | when (side:word)      | colour  | text colour (optional)\n#\n#   part    = top (the Chinese character) / bottom (time + extra text) / border\n#   side    = left (the good side) / right (the bad side; the \ud83c\udd97 also appears here when the hour has no bad stars) / f100 (the 100F block) / qmdj\n#   colour  = a #hex colour, or  standard  = the normal blue button colour\n#   text colour = only if the normal text is hard to read on that colour (e.g. dark text on yellow)\n#   &  = both must be true      !  = not      always = every time\n#   \u26a0 For each part the FIRST line that fits wins (read from the top), so keep the special cases above the general ones.\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 QUICK FIND \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n#   \u8cb4\u767b (left)            \u2192  line  top    | left:\u8cb4\u767b        (yellow top)\n#   \u4e59 (left)              \u2192  line  top    | left:\u4e59          (green top)\n#   \u4e59 + \ud83c\udd97                \u2192  line  bottom | left:\u4e59 & right:\ud83c\udd97 (blue bottom)\n#   \u4e59 + still bad stars   \u2192  line  bottom | left:\u4e59           (standard bottom)\n#   \u7834 (right)             \u2192  line  bottom | right:\u7834          (gray bottom)\n#   \ud83c\udd97 only                \u2192  line  bottom | right:\ud83c\udd97          (blue bottom)\n#   100F                   \u2192  line  border | f100              (purple border)\n#   current hour glow      \u2192  the 2 \"current\" lines at the very bottom\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 TOP \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\ntop    | left:\u8cb4\u767b | #f2c230 | #1a1400\ntop    | left:\u4e59   | #2fb457 | #04200f\ntop    | always    | standard\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 BOTTOM \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nbottom | left:\u4e59 & right:\ud83c\udd97 | standard\nbottom | left:\u4e59            | standard\nbottom | right:\u7834           | #5d6275\nbottom | right:\ud83c\udd97           | standard\nbottom | always             | standard\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 BORDER \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nborder | f100   | #a64dff\nborder | always | standard\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 CURRENT HOUR (when the date shown is today) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# The hour you are in now glows in this colour and gets the text below it.\n# 23:00-01:00 is \u5b50 of the NEXT day, so at 23:xx it lights up on tomorrow's list.\ncurrent | colour | #ccff00\ncurrent | text   | Current hour\n";
 const HR_BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
 let hrRules = null;
 function hrParseRules(txt) {
-  const R = { colors: {}, terms: {}, rules: [], cur: { colour: 'lime', text: 'Current hour' } };
+  const R = { rules: [], cur: { colour: '#ccff00', text: 'Current hour' } };
   String(txt || '').split(/\r?\n/).forEach(function (l) {
     l = l.trim(); if (!l || l.charAt(0) === '#') return;
     const p = l.split('|').map(function (x) { return x.trim(); });
-    if (p[0] === 'color' && p[1]) R.colors[p[1]] = { bg: p[2] || 'standard', fg: p[3] || '' };
-    else if (p[0] === 'term' && p[1] && p[2]) (R.terms[p[1]] = R.terms[p[1]] || []).push(p[2]);
-    else if (p[0] === 'rule' && p[1] && p[2] && p[3]) R.rules.push({ part: p[1], cond: p[2], colour: p[3] });
+    if ((p[0] === 'top' || p[0] === 'bottom' || p[0] === 'border') && p[1] && p[2]) R.rules.push({ part: p[0], cond: p[1], bg: p[2], fg: p[3] || '' });
     else if (p[0] === 'current' && p[1] && p[2]) R.cur[p[1]] = p[2];
   });
   return R;
@@ -639,7 +652,7 @@ function hrLoadRules() {
   return fetch('jikan-rules.txt', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }).then(function (txt) {
     if (!txt) return;
     const R = hrParseRules(txt);
-    if (R.rules.length && Object.keys(R.colors).length) hrRules = R;
+    if (R.rules.length) hrRules = R;
   });
 }
 function hrSideText(data, side) {
@@ -655,17 +668,16 @@ function hrCondTrue(cond, data) {
   return cond.split('&').every(function (c) {
     c = c.trim(); let neg = false;
     if (c.charAt(0) === '!') { neg = true; c = c.slice(1).trim(); }
-    const k = c.split(':'), side = (k[0] || '').trim(), term = (k[1] || '').trim();
-    const words = hrRules.terms[term] || [];
+    const i = c.indexOf(':'), side = (i < 0 ? c : c.slice(0, i)).trim(), word = (i < 0 ? '*' : c.slice(i + 1).trim()) || '*';
     const txt = hrSideText(data, side);
-    const hit = words.some(function (w) { return w === '*' ? txt.replace(/\s+/g, '') !== '' : txt.indexOf(w) !== -1; });
+    const hit = word === '*' ? txt.replace(/\s+/g, '') !== '' : txt.indexOf(word) !== -1;
     return neg ? !hit : hit;
   });
 }
 function hrPick(part, data) {
   for (let i = 0; i < hrRules.rules.length; i++) {
     const r = hrRules.rules[i];
-    if (r.part === part && hrCondTrue(r.cond, data)) return hrRules.colors[r.colour] || null;
+    if (r.part === part && hrCondTrue(r.cond, data)) return { bg: r.bg, fg: r.fg };
   }
   return null;
 }
@@ -692,6 +704,47 @@ function hrNowTarget() {
   if (h >= 23) day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);   // 23:00-01:00 = 子 of the next day
   return { y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate(), branch: HR_BRANCHES.charAt(Math.floor(((h + 1) % 24) / 2)) };
 }
+function hrNowVars(node) {
+  const bg = hrHexRgb(hrRules.cur.colour) ? hrRules.cur.colour : '#ccff00';
+  node.style.setProperty('--hr-now-rgb', hrHexRgb(bg).join(','));
+  node.style.setProperty('--hr-now', bg);
+}
+// One hour button (inside a cell), coloured by the rules; used by the grid and by the current-hour card
+function hrMakeCell(x, data, onclick) {
+  const cell = document.createElement('div'); cell.className = 'hr-cell'; cell.setAttribute('data-branch', x[0]);
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'sp-btn hr-hour';
+  const han = document.createElement('div'); han.className = 'hr-hour-han'; han.textContent = x[0]; b.appendChild(han);
+  const t = document.createElement('div'); t.className = 'hr-hour-time'; t.textContent = x[1] || ''; b.appendChild(t);
+  b.appendChild(hrExtraEl(x[2] || ''));
+  b.onclick = onclick;
+  hrColourButton(b, data);
+  cell.appendChild(b);
+  return cell;
+}
+// Current-hour card (first screen): the hour you are in right now, with its colours, glow and label
+let hrNowCardKey = '';
+function hrLoadNowCard() {
+  const box = document.getElementById('hr-now-card'); if (!box) return;
+  const t = hrNowTarget(), key = t.y + '-' + t.m + '-' + t.d + t.branch;
+  hrNowCardKey = key;
+  (hrReady || Promise.resolve()).then(function () {
+    const x = hrHourInfo(t.branch);
+    hrFetchHour({ y: t.y, m: t.m, d: t.d }, t.branch, function (r) {
+      if (hrNowCardKey !== key) return;
+      if (r && r.error === 'tier') { hrTierOK(); return; }
+      box.innerHTML = '';
+      const cell = hrMakeCell(x, r, function () { hrThen = t.branch; hrDirect = false; hrOpenHours(t.y, t.m, t.d); });
+      hrNowVars(box);
+      cell.classList.add('hr-pad'); cell.style.marginBottom = '0';
+      cell.querySelector('.hr-hour').classList.add('hr-now');
+      const lab = document.createElement('div'); lab.className = 'sp-note hr-now-label'; lab.textContent = hrRules.cur.text || 'Current hour';
+      cell.appendChild(lab);
+      box.appendChild(cell);
+    });
+  });
+}
+var hrThen = null;
 function hrMarkNow() {
   const grid = document.getElementById('hr-hours-grid');
   if (!grid) return;
@@ -703,17 +756,16 @@ function hrMarkNow() {
   const cells = Array.prototype.slice.call(grid.children);
   const idx = cells.findIndex(function (c) { return c.getAttribute('data-branch') === t.branch; });
   if (idx < 0) return;
-  const col = hrRules.colors[hrRules.cur.colour] || hrRules.colors.lime || { bg: '#ccff00' };
-  const rgb = hrHexRgb(col.bg) || [204, 255, 0];
-  grid.style.setProperty('--hr-now-rgb', rgb.join(','));
-  grid.style.setProperty('--hr-now', col.bg);
-  const cols = 4, row = Math.floor(idx / cols);
+  hrNowVars(grid);
+  const cols = Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').length), row = Math.floor(idx / cols);
   cells.forEach(function (c, i) { if (Math.floor(i / cols) === row) c.classList.add('hr-pad'); });
   cells[idx].querySelector('.hr-hour').classList.add('hr-now');
   const lab = document.createElement('div'); lab.className = 'sp-note hr-now-label'; lab.textContent = hrRules.cur.text || 'Current hour';
   cells[idx].appendChild(lab);
 }
-setInterval(function () { if (hrCurrent && document.querySelector('.screen.active') && document.querySelector('.screen.active').id === 'screen-hour-hours') hrMarkNow(); }, 30000);
+setInterval(function () { if (hrCurrent && document.querySelector('.screen.active') && document.querySelector('.screen.active').id === 'screen-hour-hours') hrMarkNow();   const sc = document.querySelector('.screen.active');
+  if (sc && sc.id === 'screen-hour-main') { const t = hrNowTarget(); if (hrNowCardKey && hrNowCardKey !== t.y + '-' + t.m + '-' + t.d + t.branch) hrLoadNowCard(); }
+}, 30000);
 
 // One hour of the backend (cached); cb(data) gets the reply or {error}
 function hrFetchHour(cur, branch, cb) {
@@ -766,18 +818,11 @@ function hrOpenHoursGo(y, m, d) {
         const grid = document.getElementById('hr-hours-grid');
         grid.innerHTML = '';
         hrHoursList.forEach(function (x) {
-          const cell = document.createElement('div'); cell.className = 'hr-cell'; cell.setAttribute('data-branch', x[0]);
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'sp-btn hr-hour';
-          const han = document.createElement('div'); han.className = 'hr-hour-han'; han.textContent = x[0]; b.appendChild(han);
-          if (x[1]) { const t = document.createElement('div'); t.className = 'hr-hour-time'; t.textContent = x[1]; b.appendChild(t); }
-          if (x[2]) b.appendChild(hrExtraEl(x[2]));
-          b.onclick = function () { hrOpenHour(x[0]); };
-          hrColourButton(b, results[x[0]]);
-          cell.appendChild(b);
+          const cell = hrMakeCell(x, results[x[0]], function () { hrOpenHour(x[0]); });
           grid.appendChild(cell);
         });
         hrMarkNow();
+        if (hrThen) { const bb = hrThen; hrThen = null; hrOpenHour(bb); }
       });
     });
   });
