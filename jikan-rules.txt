@@ -1,0 +1,55 @@
+# jikan-rules.txt (Go5.DSSJikan) — how the 12 hour buttons are coloured.
+# When the 12 buttons are loaded the app first reads the result of every hour, then colours each button by the rules below.
+# A button has 3 parts:  TOP (the Chinese character)  ·  BOTTOM (time + extra text)  ·  BORDER.
+# # = note. Keep the  |  between the fields. If this file is missing or has a mistake the page uses its built-in copy of these same rules.
+#
+# ───────────────────────── 1. COLOURS ─────────────────────────
+# color | name | background | text colour (optional)
+#   background = a hex colour, or  standard  = the normal blue button colour.
+#   text colour = only fill it if the normal light text is hard to read on that background (e.g. dark text on yellow).
+color | standard | standard
+color | blue     | standard
+color | yellow   | #f2c230 | #1a1400
+color | green    | #2fb457 | #04200f
+color | gray     | #5d6275
+color | purple   | #a64dff
+color | lime     | #ccff00 | #1a2000
+#
+# ───────────────────────── 2. WORDS TO SEARCH FOR ─────────────────────────
+# term | name | text         (the same name on several lines = any of them counts;  *  = "has any content")
+term | break | 破
+term | noble | 貴登
+term | yi    | 乙
+term | ok    | 🆗
+term | any   | *
+#
+# Where the words are searched (the side of the hour result):
+#   left  = the good side   ·   right = the bad side (the OK emoji also appears here when the hour has no bad stars)
+#   f100  = the 100F block  ·   qmdj  = the QMDJ part of the hour
+#
+# ───────────────────────── 3. RULES ─────────────────────────
+# rule | part | condition | colour
+#   part      = top / bottom / border
+#   condition = side:term   e.g.  left:noble     ( !  in front = NOT,  e.g.  !right:break )
+#               several with  &  = all must be true, e.g.  left:yi & right:ok      always = every time
+#   Rules are read from the top. For each part the FIRST rule that fits is used, so put the special cases first.
+#
+# TOP
+rule | top | left:noble | yellow
+rule | top | left:yi    | green
+rule | top | always     | standard
+# BOTTOM
+rule | bottom | left:yi & right:ok | blue
+rule | bottom | left:yi            | standard
+rule | bottom | right:break        | gray
+rule | bottom | right:ok           | blue
+rule | bottom | always             | standard
+# BORDER
+rule | border | f100:any | purple
+rule | border | always   | standard
+#
+# ───────────────────────── 4. CURRENT HOUR ─────────────────────────
+# When the date shown is today, the button of the hour you are in glows in this colour (the colour named "lime" above)
+# and the text below it is shown. 23:00-01:00 is 子 of the NEXT day, so at 23:xx it lights up on tomorrow's list.
+current | colour | lime
+current | text   | Current hour
