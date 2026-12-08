@@ -37,7 +37,7 @@ bottom | right:🆗           | #0000ff
 bottom | always             | standard
 #
 # ───────────────────────── BORDER ─────────────────────────
-border | f100   | #a64dff
+border | f100   | #d9d2e9
 border | always | standard
 #
 # ───────────────────────── CURRENT HOUR (when the date shown is today) ─────────────────────────
