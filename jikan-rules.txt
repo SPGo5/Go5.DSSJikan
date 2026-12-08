@@ -23,15 +23,17 @@
 #   current hour glow      →  the 2 "current" lines at the very bottom
 #
 # ───────────────────────── TOP ─────────────────────────
-top    | left:貴登 | #f2c230 | #1a1400
-top    | left:乙   | #2fb457 | #04200f
+top    | left:貴登 | #ffff00 | #1a1400
+top    | left:乙   | #ccff66 | #04200f
 top    | always    | standard
 #
 # ───────────────────────── BOTTOM ─────────────────────────
 bottom | left:乙 & right:🆗 | standard
 bottom | left:乙            | standard
-bottom | right:破           | #5d6275
-bottom | right:🆗           | standard
+bottom | right:破           | #cccccc
+bottom | right:破1           | #666666
+bottom | right:破2           | #999999
+bottom | right:🆗           | #0000ff
 bottom | always             | standard
 #
 # ───────────────────────── BORDER ─────────────────────────
