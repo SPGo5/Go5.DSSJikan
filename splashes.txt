@@ -1,2 +1,2 @@
-# Splash pool for Hour: one DIRECT image link per line (# = note). One is picked at random each time the app opens.
+# Splash pool for Jikan: one DIRECT image link per line (# = note). One is picked at random each time the app opens.
 # Empty = a plain dark-blue splash. Paste your own image links below.
