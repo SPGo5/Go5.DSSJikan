@@ -1,47 +1,39 @@
 # jikan-rules.txt (Go5.DSSJikan) — colours of the 12 hour buttons.
+# Every line is:   WORD | WHERE | COLOUR       Change the #hex at the end of the line. That is all.
+# WHERE: left = good side, right = bad side. standard = the normal button colour. Text colour (black / white) is chosen automatically.
 #
-# HOW TO READ IT:  one line = one rule. The word, the colour and the part of the button are all on the SAME line.
-# To change a colour: find the line with your word and change the #hex on that line. Nothing else to look up.
+# ───────────────────────────────────────────────────────────
+[OK]
+# 🆗 (no bad stars) = the whole button is this blue, unless a TOP override below applies.
+🆗 | right | #0000ff
 #
-#   part   | when (side:word)      | colour  | text colour (optional)
+# ───────────────────────────────────────────────────────────
+[TOP]
+# Override the TOP of the button. If both are present, the one HIGHER in this list is used. (Move the lines to change who wins.)
+貴登 | left | #ffff00
+乙 | left | #ccff66
 #
-#   part    = top (the Chinese character) / bottom (time + extra text) / border
-#   side    = left (the good side) / right (the bad side; the 🆗 also appears here when the hour has no bad stars) / f100 (the 100F block) / qmdj
-#   colour  = a #hex colour, or  standard  = the normal blue button colour
-#   text colour = only if the normal text is hard to read on that colour (e.g. dark text on yellow)
-#   &  = both must be true      !  = not      always = every time
-#   ⚠ For each part the FIRST line that fits wins (read from the top), so keep the special cases above the general ones.
+# ───────────────────────────────────────────────────────────
+[BAD STARS]
+# Bottom of the button: the text is searched on the right (bad) side.   WORD | COLOUR
+# 破1 and 破2 contain 破, so the longer word always wins automatically (if 破1 is there, 破 is ignored).
+破  | #cccccc
+破1 | #666666
+破2 | #999999
 #
-# ───────────────────────── QUICK FIND ─────────────────────────
-#   貴登 (left)            →  line  top    | left:貴登        (yellow top)
-#   乙 (left)              →  line  top    | left:乙          (green top)
-#   乙 + 🆗                →  line  bottom | left:乙 & right:🆗 (blue bottom)
-#   乙 + still bad stars   →  line  bottom | left:乙           (standard bottom)
-#   破 (right)             →  line  bottom | right:破          (gray bottom)
-#   🆗 only                →  line  bottom | right:🆗          (blue bottom)
-#   100F                   →  line  border | f100              (purple border)
-#   current hour glow      →  the 2 "current" lines at the very bottom
+# ───────────────────────────────────────────────────────────
+[KEEP STANDARD]
+# If this word is on the left, the bottom stays standard even when there are bad stars (the BAD STARS colours are not used).
+乙 | left
 #
-# ───────────────────────── TOP ─────────────────────────
-top    | left:貴登 | #ffff00 | #1a1400
-top    | left:乙   | #ccff66 | #04200f
-top    | always    | standard
+# ───────────────────────────────────────────────────────────
+[BORDER]
+# Border colour when the hour has a 100F.
+100F | #d9d2e9
 #
-# ───────────────────────── BOTTOM ─────────────────────────
-bottom | left:乙 & right:🆗 | standard
-bottom | left:乙            | standard
-bottom | right:破           | #cccccc
-bottom | right:破1           | #666666
-bottom | right:破2           | #999999
-bottom | right:🆗           | #0000ff
-bottom | always             | standard
-#
-# ───────────────────────── BORDER ─────────────────────────
-border | f100   | #d9d2e9
-border | always | standard
-#
-# ───────────────────────── CURRENT HOUR (when the date shown is today) ─────────────────────────
-# The hour you are in now glows in this colour and gets the text below it.
-# 23:00-01:00 is 子 of the NEXT day, so at 23:xx it lights up on tomorrow's list.
-current | colour | #ccff00
-current | text   | Current hour
+# ───────────────────────────────────────────────────────────
+[CURRENT HOUR]
+# When the date shown is today, the hour you are in glows in this colour and shows this text under it.
+# (23:00-01:00 is 子 of the NEXT day, so at 23:xx it lights up on tomorrow's list.)
+colour | #ccff00
+text | Current hour
