@@ -31,7 +31,7 @@
     "Authorized redirect URIs" in Google Cloud Console (only needed when someone signs in on this page itself).
   - Visit counter uses Stats sheet key "visits_jikan" (add the row to enable).
   - HOUR BUTTON COLOURS: when the grid loads, all 12 hours are read first, then each button is coloured by the rules in jikan-rules.txt
-    (this repo): one line per rule — the word, where it is searched, the part of the button and the #hex colour are on the same line. Edit that txt file, not this page.
+    (this repo): sections [OK] [TOP] [BAD STARS] [KEEP STANDARD] [BORDER] [CURRENT HOUR]; every line is  WORD | WHERE | #hex (BAD STARS: WORD | #hex). Edit that txt file, not this page.
     The two-tone button is an OVERRIDE of the shared pressable-button rule (backgrounds only, via --hr-top-c / --hr-bot-c, fading from top to bottom).
   - CURRENT HOUR: when the date shown is today, the hour you are in glows (colour + text from jikan-rules.txt, section 4) and pops slightly.
   ════════════════════════════════════════════════════════════
@@ -634,16 +634,24 @@ function hrLoadHours() {
 function hrHourInfo(han) { for (let i = 0; i < hrHoursList.length; i++) if (hrHoursList[i][0] === han) return hrHoursList[i]; return [han, '', '']; }
 
 // ── Colour rules (jikan-rules.txt; the built-in copy below is used if the file is missing) ──
-const HR_RULES_BUILTIN = "# jikan-rules.txt (Go5.DSSJikan) \u2014 colours of the 12 hour buttons.\n#\n# HOW TO READ IT:  one line = one rule. The word, the colour and the part of the button are all on the SAME line.\n# To change a colour: find the line with your word and change the #hex on that line. Nothing else to look up.\n#\n#   part   | when (side:word)      | colour  | text colour (optional)\n#\n#   part    = top (the Chinese character) / bottom (time + extra text) / border\n#   side    = left (the good side) / right (the bad side; the \ud83c\udd97 also appears here when the hour has no bad stars) / f100 (the 100F block) / qmdj\n#   colour  = a #hex colour, or  standard  = the normal blue button colour\n#   text colour = only if the normal text is hard to read on that colour (e.g. dark text on yellow)\n#   &  = both must be true      !  = not      always = every time\n#   \u26a0 For each part the FIRST line that fits wins (read from the top), so keep the special cases above the general ones.\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 QUICK FIND \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n#   \u8cb4\u767b (left)            \u2192  line  top    | left:\u8cb4\u767b        (yellow top)\n#   \u4e59 (left)              \u2192  line  top    | left:\u4e59          (green top)\n#   \u4e59 + \ud83c\udd97                \u2192  line  bottom | left:\u4e59 & right:\ud83c\udd97 (blue bottom)\n#   \u4e59 + still bad stars   \u2192  line  bottom | left:\u4e59           (standard bottom)\n#   \u7834 (right)             \u2192  line  bottom | right:\u7834          (gray bottom)\n#   \ud83c\udd97 only                \u2192  line  bottom | right:\ud83c\udd97          (blue bottom)\n#   100F                   \u2192  line  border | f100              (purple border)\n#   current hour glow      \u2192  the 2 \"current\" lines at the very bottom\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 TOP \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\ntop    | left:\u8cb4\u767b | #f2c230 | #1a1400\ntop    | left:\u4e59   | #2fb457 | #04200f\ntop    | always    | standard\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 BOTTOM \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nbottom | left:\u4e59 & right:\ud83c\udd97 | standard\nbottom | left:\u4e59            | standard\nbottom | right:\u7834           | #5d6275\nbottom | right:\ud83c\udd97           | standard\nbottom | always             | standard\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 BORDER \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nborder | f100   | #a64dff\nborder | always | standard\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 CURRENT HOUR (when the date shown is today) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# The hour you are in now glows in this colour and gets the text below it.\n# 23:00-01:00 is \u5b50 of the NEXT day, so at 23:xx it lights up on tomorrow's list.\ncurrent | colour | #ccff00\ncurrent | text   | Current hour\n";
+const HR_RULES_BUILTIN = "# jikan-rules.txt (Go5.DSSJikan) \u2014 colours of the 12 hour buttons.\n# Every line is:   WORD | WHERE | COLOUR       Change the #hex at the end of the line. That is all.\n# WHERE: left = good side, right = bad side. standard = the normal button colour. Text colour (black / white) is chosen automatically.\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n[OK]\n# \ud83c\udd97 (no bad stars) = the whole button is this blue, unless a TOP override below applies.\n\ud83c\udd97 | right | #0000ff\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n[TOP]\n# Override the TOP of the button. If both are present, the one HIGHER in this list is used. (Move the lines to change who wins.)\n\u8cb4\u767b | left | #ffff00\n\u4e59 | left | #ccff66\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n[BAD STARS]\n# Bottom of the button: the text is searched on the right (bad) side.   WORD | COLOUR\n# \u78341 and \u78342 contain \u7834, so the longer word always wins automatically (if \u78341 is there, \u7834 is ignored).\n\u7834  | #cccccc\n\u78341 | #666666\n\u78342 | #999999\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n[KEEP STANDARD]\n# If this word is on the left, the bottom stays standard even when there are bad stars (the BAD STARS colours are not used).\n\u4e59 | left\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n[BORDER]\n# Border colour when the hour has a 100F.\n100F | #d9d2e9\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n[CURRENT HOUR]\n# When the date shown is today, the hour you are in glows in this colour and shows this text under it.\n# (23:00-01:00 is \u5b50 of the NEXT day, so at 23:xx it lights up on tomorrow's list.)\ncolour | #ccff00\ntext | Current hour\n";
 const HR_BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
 let hrRules = null;
+// The file has sections [OK] [TOP] [BAD STARS] [KEEP STANDARD] [BORDER] [CURRENT HOUR]; every line is  WORD | WHERE | COLOUR
 function hrParseRules(txt) {
-  const R = { rules: [], cur: { colour: '#ccff00', text: 'Current hour' } };
+  const R = { ok: [], top: [], bad: [], keep: [], border: [], cur: { colour: '#ccff00', text: 'Current hour' } };
+  let sec = '';
   String(txt || '').split(/\r?\n/).forEach(function (l) {
-    l = l.trim(); if (!l || l.charAt(0) === '#') return;
+    l = l.replace(/^﻿/, '').trim(); if (!l || l.charAt(0) === '#') return;
+    const h = /^\[([^\]]+)\]/.exec(l);
+    if (h) { sec = h[1].trim().toUpperCase(); return; }
     const p = l.split('|').map(function (x) { return x.trim(); });
-    if ((p[0] === 'top' || p[0] === 'bottom' || p[0] === 'border') && p[1] && p[2]) R.rules.push({ part: p[0], cond: p[1], bg: p[2], fg: p[3] || '' });
-    else if (p[0] === 'current' && p[1] && p[2]) R.cur[p[1]] = p[2];
+    if (sec === 'OK' && p[0] && p[2]) R.ok.push({ word: p[0], side: p[1], bg: p[2] });
+    else if (sec === 'TOP' && p[0] && p[2]) R.top.push({ word: p[0], side: p[1], bg: p[2] });
+    else if (sec === 'BAD STARS' && p[0] && p[1]) R.bad.push({ word: p[0], bg: p[1] });
+    else if (sec === 'KEEP STANDARD' && p[0]) R.keep.push({ word: p[0], side: p[1] || 'left' });
+    else if (sec === 'BORDER' && p[0] && p[1]) R.border.push({ word: p[0], bg: p[1] });
+    else if (sec === 'CURRENT HOUR' && p[0] && p[1]) R.cur[p[0]] = p[1];
   });
   return R;
 }
@@ -652,49 +660,54 @@ function hrLoadRules() {
   return fetch('jikan-rules.txt', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }).then(function (txt) {
     if (!txt) return;
     const R = hrParseRules(txt);
-    if (R.rules.length) hrRules = R;
+    if (R.top.length || R.ok.length || R.bad.length || R.border.length) hrRules = R;
   });
 }
 function hrSideText(data, side) {
   const j = function (a) { return (a || []).join('\n'); };
+  side = (side || '').toLowerCase();
   if (side === 'left') return j(data.good);
   if (side === 'right') return j(data.bad);
   if (side === 'f100') return j(data.f100);
   if (side === 'qmdj') return j(data.qmdjLeft) + '\n' + j(data.qmdjRight);
   return '';
 }
-function hrCondTrue(cond, data) {
-  if (/^always$/i.test(cond)) return true;
-  return cond.split('&').every(function (c) {
-    c = c.trim(); let neg = false;
-    if (c.charAt(0) === '!') { neg = true; c = c.slice(1).trim(); }
-    const i = c.indexOf(':'), side = (i < 0 ? c : c.slice(0, i)).trim(), word = (i < 0 ? '*' : c.slice(i + 1).trim()) || '*';
-    const txt = hrSideText(data, side);
-    const hit = word === '*' ? txt.replace(/\s+/g, '') !== '' : txt.indexOf(word) !== -1;
-    return neg ? !hit : hit;
-  });
-}
-function hrPick(part, data) {
-  for (let i = 0; i < hrRules.rules.length; i++) {
-    const r = hrRules.rules[i];
-    if (r.part === part && hrCondTrue(r.cond, data)) return { bg: r.bg, fg: r.fg };
-  }
-  return null;
-}
+function hrHas(data, word, side) { return hrSideText(data, side).indexOf(word) !== -1; }
 function hrHexRgb(h) {
   const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return null;
   const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
-function hrIsColour(c) { return c && c.bg && c.bg !== 'standard' && !!hrHexRgb(c.bg); }
+function hrAutoFg(hex) { const c = hrHexRgb(hex); if (!c) return ''; return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255 > 0.6 ? '#111111' : '#ffffff'; }
+// What each part of one button gets: { top, bottom, border } (a #hex, or '' = standard)
+function hrDecide(data) {
+  const R = hrRules, out = { top: '', bottom: '', border: '' };
+  let ok = '';
+  R.ok.forEach(function (o) { if (!ok && hrHas(data, o.word, o.side)) ok = o.bg; });
+  let top = '';
+  R.top.forEach(function (o) { if (!top && hrHas(data, o.word, o.side)) top = o.bg; });
+  out.top = top || ok;
+  let bottom = ok;
+  if (!ok) {
+    const keep = R.keep.some(function (k) { return hrHas(data, k.word, k.side); });
+    if (!keep) {
+      // the longest word wins (破1 / 破2 contain 破), then the order of the file
+      R.bad.slice().sort(function (x, y) { return y.word.length - x.word.length; }).forEach(function (b) { if (!bottom && hrHas(data, b.word, 'right')) bottom = b.bg; });
+    }
+  }
+  out.bottom = bottom;
+  R.border.forEach(function (b) { if (!out.border && (data.f100 || []).join('').replace(/\s+/g, '') !== '') out.border = b.bg; });
+  return out;
+}
+function hrIsHex(c) { return !!hrHexRgb(c); }
 function hrColourButton(b, data) {
   ['--hr-top-c', '--hr-bot-c', '--hr-top-fg', '--hr-bot-fg'].forEach(function (k) { b.style.removeProperty(k); });
   b.classList.remove('hr-two'); b.style.borderColor = ''; b.style.borderWidth = ''; b.style.removeProperty('--btn-glow');
   if (!data || data.error) return;
-  const top = hrPick('top', data), bot = hrPick('bottom', data), bor = hrPick('border', data);
-  if (hrIsColour(top)) { b.style.setProperty('--hr-top-c', top.bg); if (top.fg) b.style.setProperty('--hr-top-fg', top.fg); }
-  if (hrIsColour(bot)) { b.style.setProperty('--hr-bot-c', bot.bg); if (bot.fg) b.style.setProperty('--hr-bot-fg', bot.fg); }
-  b.classList.toggle('hr-two', hrIsColour(top) || hrIsColour(bot));
-  if (hrIsColour(bor)) { b.style.borderColor = bor.bg; b.style.borderWidth = '2.5px'; const rgb = hrHexRgb(bor.bg); b.style.setProperty('--btn-glow', rgb.join(',')); }
+  const d = hrDecide(data);
+  if (hrIsHex(d.top)) { b.style.setProperty('--hr-top-c', d.top); b.style.setProperty('--hr-top-fg', hrAutoFg(d.top)); }
+  if (hrIsHex(d.bottom)) { b.style.setProperty('--hr-bot-c', d.bottom); b.style.setProperty('--hr-bot-fg', hrAutoFg(d.bottom)); }
+  b.classList.toggle('hr-two', hrIsHex(d.top) || hrIsHex(d.bottom));
+  if (hrIsHex(d.border)) { b.style.borderColor = d.border; b.style.borderWidth = '2.5px'; b.style.setProperty('--btn-glow', hrHexRgb(d.border).join(',')); }
 }
 
 // ── The hour you are in now (only when the date shown is today) ──
