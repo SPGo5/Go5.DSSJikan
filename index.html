@@ -98,7 +98,7 @@
 /* ── Date info block (shown on the result screen and the DG screen) ── */
 .hr-info { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .hr-datebar { width: 100%; display: flex; align-items: center; gap: 10px; }
-.hr-datebox { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 14px; background: var(--dim2); border: 1px solid var(--border-dim); }
+.hr-datebox { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 6px; }   /* information, not a button: no box, no border, no shade */
 .hr-datebox .hr-res-date  { margin: 0; font-size: 20px; }
 .hr-datebox .hr-res-lunar { margin: 0; font-size: 20px; }
 .hr-arrow { flex: none; width: 46px; height: 58px; border-radius: 12px; color: var(--sky); display: flex; align-items: center; justify-content: center; }
@@ -106,14 +106,12 @@
 .hr-arrow svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .hr-arrow:disabled { opacity: 0.35; cursor: default; }
 .hr-pillars { display: flex; gap: 8px; width: 100%; }
-.hr-pillar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 2px 10px; border-radius: 12px; background: var(--dim2); border: 1px solid var(--border-dim); }
+.hr-pillar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 2px 4px; }   /* information, not a button: no box, no border, no shade */
 .hr-cap { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
-.hr-han { font-size: 28px; color: #f5f0e8; text-shadow: 0 0 6px rgba(255,255,255,0.35); }
-.hr-12do { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.hr-12do .hr-han { font-size: 36px; font-family: var(--font-han-2); }
+.hr-han { font-size: 26px; color: #f5f0e8; text-shadow: 0 0 6px rgba(255,255,255,0.35); }
 
 /* ── Hours (Tier 1) ── */
-.hr-hours-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.hr-hours-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 10px; row-gap: 32px; padding-bottom: 26px; }   /* the row gap is FIXED and always has room for the note under a button */
 .hr-hour { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 2px 10px; border-radius: 12px; font: inherit; }   /* look = the shared pressable-button rule (sp-btn) */
 .hr-hour:disabled { opacity: 0.5; }
 /* Two-tone button (OVERRIDE of the shared pressable-button rule: only the colours; set by jikan-rules.txt through --hr-top-c / --hr-bot-c) */
@@ -126,7 +124,6 @@
 .hr-hour .hr-emo { color: #fff; opacity: 1; filter: none; font-size: 13px; line-height: 1.2; }   /* sunrise / noon / sunset... emojis are never dimmed */
 .hr-hour .hr-emo-txt { color: inherit; }
 .hr-cell { position: relative; min-width: 0; }
-.hr-cell.hr-pad { margin-bottom: 20px; }
 .hr-cell > .hr-hour { width: 100%; }
 .hr-hours-grid { align-items: start; }
 .hr-now-label { position: absolute; left: -4px; right: -4px; top: calc(100% + 4px); white-space: nowrap; --note-color: var(--hr-now, #ccff00); }   /* font / size come from the shared .sp-note; only the colour is set */
@@ -141,10 +138,10 @@
 .hr-more { width: 100%; max-width: 420px; margin: 6px 0 4px; }
 .hr-hour.hr-now { z-index: 3; transform: scale(1.07); box-shadow: 0 0 14px 5px rgba(var(--hr-now-rgb, 204,255,0), 0.9), 0 0 32px 10px rgba(var(--hr-now-rgb, 204,255,0), 0.45), inset 0 1px 0 rgba(255,255,255,0.25); animation: hrNow 2.2s ease-in-out infinite; }
 @keyframes hrNow { 0%, 100% { box-shadow: 0 0 12px 4px rgba(var(--hr-now-rgb, 204,255,0), 0.8), 0 0 26px 8px rgba(var(--hr-now-rgb, 204,255,0), 0.35), inset 0 1px 0 rgba(255,255,255,0.25); } 50% { box-shadow: 0 0 20px 7px rgba(var(--hr-now-rgb, 204,255,0), 1), 0 0 42px 14px rgba(var(--hr-now-rgb, 204,255,0), 0.55), inset 0 1px 0 rgba(255,255,255,0.25); } }
-.hr-hour .hr-hour-han { font-family: var(--font-han); font-size: 28px; line-height: 1.1; color: #f5f0e8; }
+.hr-hour .hr-hour-han { font-family: var(--font-han); font-size: 28px; line-height: 1.1; }
 .hr-hour { min-height: 92px; }
-.hr-hour .hr-hour-time, .hr-hour .hr-hour-extra { font-family: 'Crimson Pro', serif; font-size: 12px; line-height: 1.25; text-align: center; color: var(--color-gloss-hv); }
-.hr-hour .hr-hour-extra { font-size: 11px; color: var(--color-gloss-en); }
+.hr-hour .hr-hour-time, .hr-hour .hr-hour-extra { font-family: 'Crimson Pro', serif; font-size: 12px; line-height: 1.25; text-align: center; }
+.hr-hour .hr-hour-extra { font-size: 11px; }
 .hr-hour-head { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 12px; border-radius: 12px; background: var(--dim2); border: 1px solid var(--border-dim); }
 .hr-hour-head .hr-hour-range { font-family: 'Crimson Pro', serif; font-size: 15px; color: #f5f0e8; margin-top: 2px; }
 .hr-hours-box { padding: 12px 6px; }
@@ -749,7 +746,6 @@ function hrLoadNowCard() {
       box.innerHTML = '';
       const cell = hrMakeCell(x, r, function () { hrThen = t.branch; hrDirect = false; hrOpenHours(t.y, t.m, t.d); });
       hrNowVars(box);
-      cell.classList.add('hr-pad'); cell.style.marginBottom = '0';
       cell.querySelector('.hr-hour').classList.add('hr-now');
       const lab = document.createElement('div'); lab.className = 'sp-note hr-now-label'; lab.textContent = hrRules.cur.text || 'Current hour';
       cell.appendChild(lab);
@@ -763,7 +759,6 @@ function hrMarkNow() {
   if (!grid) return;
   grid.querySelectorAll('.hr-now-label').forEach(function (e) { e.remove(); });
   grid.querySelectorAll('.hr-now').forEach(function (e) { e.classList.remove('hr-now'); });
-  grid.querySelectorAll('.hr-pad').forEach(function (e) { e.classList.remove('hr-pad'); });
   const t = hrNowTarget();
   if (!hrCurrent || t.y !== hrCurrent.y || t.m !== hrCurrent.m || t.d !== hrCurrent.d) return;
   const cells = Array.prototype.slice.call(grid.children);
@@ -771,7 +766,6 @@ function hrMarkNow() {
   if (idx < 0) return;
   hrNowVars(grid);
   const cols = Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').length), row = Math.floor(idx / cols);
-  cells.forEach(function (c, i) { if (Math.floor(i / cols) === row) c.classList.add('hr-pad'); });
   cells[idx].querySelector('.hr-hour').classList.add('hr-now');
   const lab = document.createElement('div'); lab.className = 'sp-note hr-now-label'; lab.textContent = hrRules.cur.text || 'Current hour';
   cells[idx].appendChild(lab);
@@ -881,20 +875,20 @@ function hrBuildInfo(box, data) {
   box.appendChild(bar);
   const g = data.ganzhi || {};
   const pil = mk('hr-pillars');
-  [['Year', g.year], ['Month', g.month], ['Day', g.day]].forEach(function (x) {
+  [['Year', g.year], ['Month', g.month], ['Day', g.day], ['12DO', data.twelveDO]].forEach(function (x) {
     if (!x[1]) return;
     const b = mk('hr-pillar');
     b.appendChild(mk('hr-cap', x[0]));
-    b.appendChild(hrGlossEl(x[1]));
+    const el = hrGlossEl(x[1]);
+    if (x[0] === '12DO') {     // 12DO is secondary info: light blue (--color-message), unless a colour rule (破 / 閉 red...) already painted it
+      const h = el.querySelector('.hr-han');
+      if (h && !h.style.color) { h.style.color = 'var(--color-message)'; h.classList.add('glow-crisp'); }
+      if (h) h.style.fontFamily = 'var(--font-han-2)';
+    }
+    b.appendChild(el);
     pil.appendChild(b);
   });
   box.appendChild(pil);
-  if (data.twelveDO) {
-    const dd = mk('hr-12do');
-    dd.appendChild(mk('hr-cap', '12DO'));
-    dd.appendChild(hrGlossEl(data.twelveDO));
-    box.appendChild(dd);
-  }
 }
 
 
