@@ -114,36 +114,22 @@
 
 /* ── Hours (Tier 1) ── */
 .hr-hours-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 10px; row-gap: 32px; padding-bottom: 26px; }   /* the row gap is FIXED and always has room for the note under a button */
-.hr-hour { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 2px 10px; border-radius: 12px; font: inherit; }   /* look = the shared pressable-button rule (sp-btn) */
-.hr-hour:disabled { opacity: 0.5; }
 /* Two-tone button (OVERRIDE of the shared pressable-button rule: only the colours; set by jikan-rules.txt through --hr-top-c / --hr-bot-c) */
 /* top colour fades into the bottom colour: long eased (smoothstep) fade, 9 steps, so no visible line */
-.hr-hour.hr-two { background: linear-gradient(to bottom, var(--hr-top-c, #1b2a8f) 0, color-mix(in srgb, var(--hr-bot-c, #0b1466) 0.0%, var(--hr-top-c, #1b2a8f)) 22.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 4.3%, var(--hr-top-c, #1b2a8f)) 28.8px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 15.6%, var(--hr-top-c, #1b2a8f)) 35.5px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 31.6%, var(--hr-top-c, #1b2a8f)) 42.2px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 50.0%, var(--hr-top-c, #1b2a8f)) 49.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 68.4%, var(--hr-top-c, #1b2a8f)) 55.8px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 84.4%, var(--hr-top-c, #1b2a8f)) 62.5px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 95.7%, var(--hr-top-c, #1b2a8f)) 69.2px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 100.0%, var(--hr-top-c, #1b2a8f)) 76.0px, var(--hr-bot-c, #0b1466) 100%); }
+.hr-hour.hr-two { background: linear-gradient(to bottom, var(--hr-top-c, #1b2a8f) 0, color-mix(in srgb, var(--hr-bot-c, #0b1466) 0.0%, var(--hr-top-c, #1b2a8f)) 54.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 4.3%, var(--hr-top-c, #1b2a8f)) 57.8px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 15.6%, var(--hr-top-c, #1b2a8f)) 61.5px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 31.6%, var(--hr-top-c, #1b2a8f)) 65.2px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 50.0%, var(--hr-top-c, #1b2a8f)) 69.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 68.4%, var(--hr-top-c, #1b2a8f)) 72.8px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 84.4%, var(--hr-top-c, #1b2a8f)) 76.5px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 95.7%, var(--hr-top-c, #1b2a8f)) 80.2px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 100.0%, var(--hr-top-c, #1b2a8f)) 84.0px, var(--hr-bot-c, #0b1466) 100%); }
 .hr-hour { position: relative; }
-.hr-hour .hr-hour-han { color: var(--hr-top-fg, #f5f0e8); }
-.hr-hour .hr-hour-time { color: var(--hr-bot-fg, var(--color-gloss-hv)); margin-top: 14px; }
-.hr-hour .hr-hour-extra { color: var(--hr-bot-fg, var(--color-gloss-en)); }
-.hr-hour .hr-emo { color: #fff; opacity: 1; filter: none; font-size: 13px; line-height: 1.2; }   /* sunrise / noon / sunset... emojis are never dimmed */
-.hr-hour .hr-emo-txt { color: inherit; }
 .hr-cell { position: relative; min-width: 0; }
 .hr-cell > .hr-hour { width: 100%; }
 .hr-hours-grid { align-items: start; }
 .hr-now-label { position: absolute; left: -4px; right: -4px; top: calc(100% + 4px); white-space: nowrap; --note-color: var(--hr-now, #ccff00); }   /* font / size come from the shared .sp-note; only the colour is set */
 .hr-grid-note { margin: 0 0 12px; }
 /* ALL 12 buttons have the same height (the height of the ones with an emoji line); the time never wraps */
-.hr-hour { height: 104px; overflow: visible; }
-.hr-hour .hr-hour-time { white-space: nowrap; font-size: clamp(10px, 3vw, 12px); }
-.hr-hour .hr-hour-extra { min-height: 18px; white-space: nowrap; }
 /* current hour of today, shown right under the header on the first screen */
-.hr-now-card { width: 100%; display: flex; justify-content: center; min-height: 104px; margin: 4px 0 26px; }
+.hr-now-card { width: 100%; display: flex; justify-content: center; min-height: 124px; margin: 4px 0 26px; }
 .hr-now-card .hr-cell { width: min(48%, 200px); }
 .hr-more { width: 100%; max-width: 420px; margin: 6px 0 4px; }
 .hr-hour.hr-now { z-index: 3; transform: scale(1.07); box-shadow: 0 0 14px 5px rgba(var(--hr-now-rgb, 204,255,0), 0.9), 0 0 32px 10px rgba(var(--hr-now-rgb, 204,255,0), 0.45), inset 0 1px 0 rgba(255,255,255,0.25); animation: hrNow 2.2s ease-in-out infinite; }
 @keyframes hrNow { 0%, 100% { box-shadow: 0 0 12px 4px rgba(var(--hr-now-rgb, 204,255,0), 0.8), 0 0 26px 8px rgba(var(--hr-now-rgb, 204,255,0), 0.35), inset 0 1px 0 rgba(255,255,255,0.25); } 50% { box-shadow: 0 0 20px 7px rgba(var(--hr-now-rgb, 204,255,0), 1), 0 0 42px 14px rgba(var(--hr-now-rgb, 204,255,0), 0.55), inset 0 1px 0 rgba(255,255,255,0.25); } }
-.hr-hour .hr-hour-han { font-family: var(--font-han); font-size: 28px; line-height: 1.1; }
-.hr-hour { min-height: 92px; }
-.hr-hour .hr-hour-time, .hr-hour .hr-hour-extra { font-family: 'Crimson Pro', serif; font-size: 12px; line-height: 1.25; text-align: center; }
-.hr-hour .hr-hour-extra { font-size: 11px; }
 .hr-hour-head { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 6px 6px; }   /* information, not a button: no box, no border, no shade */
 .hr-hour-head .hr-hour-range { font-family: 'Crimson Pro', serif; font-size: 15px; color: #f5f0e8; margin-top: 2px; }
 .hr-hours-box { padding: 12px 6px; }
@@ -616,24 +602,11 @@ function hrStep(delta) {
 }
 
 // ── The 12 hours ──
-const HR_HOURS_BUILTIN = [
-  ['子', '23:00 (-1) - 01:00', '🌌 midnight'], ['丑', '01:00 - 03:00', ''], ['寅', '03:00 - 05:00', ''], ['卯', '05:00 - 07:00', '🌅 sunrise'],
-  ['辰', '07:00 - 09:00', ''], ['巳', '09:00 - 11:00', ''], ['午', '11:00 - 13:00', '☀️ noon'], ['未', '13:00 - 15:00', ''],
-  ['申', '15:00 - 17:00', ''], ['酉', '17:00 - 19:00', '🌄 sunset'], ['戌', '19:00 - 21:00', ''], ['亥', '21:00 - 23:00', '']
-];
-hrHoursList = HR_HOURS_BUILTIN.slice();
-function hrLoadHours() {
-  return fetch('/Go5.SHARED/hours.txt', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }).then(function (txt) {
-    const list = [];
-    txt.split(/\r?\n/).forEach(function (l) {
-      l = l.trim(); if (!l || l.charAt(0) === '#') return;
-      const p = l.split('|').map(function (x) { return x.trim(); });
-      if (p[0] && p[1]) list.push([p[0], p[1], p[2] || '']);
-    });
-    if (list.length) hrHoursList = list;
-  });
+hrHoursList = SPGo.hourBuiltin();
+function hrLoadHours() {      // hours.txt + hanviet.txt, through the shared hour system
+  return SPGo.hourList().then(function (list) { if (list.length) hrHoursList = list; });
 }
-function hrHourInfo(han) { for (let i = 0; i < hrHoursList.length; i++) if (hrHoursList[i][0] === han) return hrHoursList[i]; return [han, '', '']; }
+function hrHourInfo(han) { for (let i = 0; i < hrHoursList.length; i++) if (hrHoursList[i][0] === han) return hrHoursList[i]; return [han, '', '', '', '', '']; }
 
 // ── Colour rules (jikan-rules.txt; the built-in copy below is used if the file is missing) ──
 const HR_RULES_BUILTIN = "# jikan-rules.txt (Go5.DSSJikan) \u2014 colours of the 12 hour buttons.\n# Every line is:   WORD | WHERE | COLOUR       Change the #hex at the end of the line. That is all.\n# WHERE: left = good side, right = bad side. standard = the normal button colour. Text colour (black / white) is chosen automatically.\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n[OK]\n# \ud83c\udd97 (no bad stars) = the whole button is this blue, unless a TOP override below applies.\n\ud83c\udd97 | right | #0000ff\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n[TOP]\n# Override the TOP of the button. If both are present, the one HIGHER in this list is used. (Move the lines to change who wins.)\n\u8cb4\u767b | left | #ffff00\n\u4e59 | left | #ccff66\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n[BAD STARS]\n# Bottom of the button: the text is searched on the right (bad) side.   WORD | COLOUR\n# \u78341 and \u78342 contain \u7834, so the longer word always wins automatically (if \u78341 is there, \u7834 is ignored).\n\u7834  | #cccccc\n\u78341 | #666666\n\u78342 | #999999\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n[KEEP STANDARD]\n# If this word is on the left, the bottom stays standard even when there are bad stars (the BAD STARS colours are not used).\n\u4e59 | left\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n[BORDER]\n# Border colour when the hour has a 100F.\n100F | #d9d2e9\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n[CURRENT HOUR]\n# When the date shown is today, the hour you are in glows in this colour and shows this text under it.\n# (23:00-01:00 is \u5b50 of the NEXT day, so at 23:xx it lights up on tomorrow's list.)\ncolour | #ccff00\ntext | Current hour\n";
@@ -702,12 +675,12 @@ function hrDecide(data) {
 }
 function hrIsHex(c) { return !!hrHexRgb(c); }
 function hrColourButton(b, data) {
-  ['--hr-top-c', '--hr-bot-c', '--hr-top-fg', '--hr-bot-fg'].forEach(function (k) { b.style.removeProperty(k); });
+  ['--hr-top-c', '--hr-bot-c', '--sp-hour-top-fg', '--sp-hour-bot-fg'].forEach(function (k) { b.style.removeProperty(k); });
   b.classList.remove('hr-two'); b.style.borderColor = ''; b.style.borderWidth = ''; b.style.removeProperty('--btn-glow');
   if (!data || data.error) return;
   const d = hrDecide(data);
-  if (hrIsHex(d.top)) { b.style.setProperty('--hr-top-c', d.top); b.style.setProperty('--hr-top-fg', hrAutoFg(d.top)); }
-  if (hrIsHex(d.bottom)) { b.style.setProperty('--hr-bot-c', d.bottom); b.style.setProperty('--hr-bot-fg', hrAutoFg(d.bottom)); }
+  if (hrIsHex(d.top)) { b.style.setProperty('--hr-top-c', d.top); b.style.setProperty('--sp-hour-top-fg', hrAutoFg(d.top)); }
+  if (hrIsHex(d.bottom)) { b.style.setProperty('--hr-bot-c', d.bottom); b.style.setProperty('--sp-hour-bot-fg', hrAutoFg(d.bottom)); }
   b.classList.toggle('hr-two', hrIsHex(d.top) || hrIsHex(d.bottom));
   if (hrIsHex(d.border)) { b.style.borderColor = d.border; b.style.borderWidth = '2.5px'; b.style.setProperty('--btn-glow', hrHexRgb(d.border).join(',')); }
 }
@@ -727,11 +700,8 @@ function hrNowVars(node) {
 // One hour button (inside a cell), coloured by the rules; used by the grid and by the current-hour card
 function hrMakeCell(x, data, onclick) {
   const cell = document.createElement('div'); cell.className = 'hr-cell'; cell.setAttribute('data-branch', x[0]);
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'sp-btn hr-hour';
-  const han = document.createElement('div'); han.className = 'hr-hour-han'; han.textContent = x[0]; b.appendChild(han);
-  const t = document.createElement('div'); t.className = 'hr-hour-time'; t.textContent = x[1] || ''; b.appendChild(t);
-  b.appendChild(hrExtraEl(x[2] || ''));
+  const b = SPGo.hourButton(x);                 // the shared hour button design (spgo-core.css .sp-hour) — this app only colours it
+  b.classList.add('hr-hour');
   b.onclick = onclick;
   hrColourButton(b, data);
   cell.appendChild(b);
@@ -787,17 +757,6 @@ function hrFetchHour(cur, branch, cb) {
     if (data && !data.error) hrHourCache[key] = data;
     cb(data || { error: 'empty' });
   }, function (err) { cb({ error: String(err) }); }, 25000);
-}
-
-// Emoji of the extra text (🌅 sunrise...) is shown in its own span so it is never dimmed
-function hrExtraEl(text) {
-  const t = document.createElement('div'); t.className = 'hr-hour-extra';
-  const m = /^(\p{Extended_Pictographic}️?)\s*(.*)$/u.exec(text);
-  if (m) {
-    const e = document.createElement('span'); e.className = 'hr-emo'; e.textContent = m[1]; t.appendChild(e);
-    if (m[2]) { t.appendChild(document.createTextNode(' ')); const x = document.createElement('span'); x.className = 'hr-emo-txt'; x.textContent = m[2]; t.appendChild(x); }
-  } else t.textContent = text;
-  return t;
 }
 
 // Checks the date with the backend first (so an unknown date gives a message, not an empty list), then reads all 12 hours,
