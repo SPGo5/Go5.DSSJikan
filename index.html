@@ -9,6 +9,8 @@
   Shared settings you can edit as txt files (Go5.SHARED): header.txt, footer.txt, footer-logos.txt, textcolors.txt, hanviet.txt, hours.txt
 
   RULES:
+  0. INFORMATION IS NEVER BOXED. Dates, Chinese labels, hour headings... are plain text on the screen (no box, border or shade).
+     Only things you can press look like buttons; content that needs a frame uses the shared .result-box / .light-box.
   1. PRESSABLE BUTTONS follow the shared rule in spgo-core.css (class "sp-btn"). Do NOT restyle buttons locally unless the owner asks.
      An app may only OVERRIDE the colours, and every override MUST carry a comment "OVERRIDE of the shared pressable-button rule".
      Overrides in this page: the quick date buttons (.hr-quick button, same as Kosame).
@@ -142,7 +144,7 @@
 .hr-hour { min-height: 92px; }
 .hr-hour .hr-hour-time, .hr-hour .hr-hour-extra { font-family: 'Crimson Pro', serif; font-size: 12px; line-height: 1.25; text-align: center; }
 .hr-hour .hr-hour-extra { font-size: 11px; }
-.hr-hour-head { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 12px; border-radius: 12px; background: var(--dim2); border: 1px solid var(--border-dim); }
+.hr-hour-head { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 6px 6px; }   /* information, not a button: no box, no border, no shade */
 .hr-hour-head .hr-hour-range { font-family: 'Crimson Pro', serif; font-size: 15px; color: #f5f0e8; margin-top: 2px; }
 .hr-hours-box { padding: 12px 6px; }
 .hr-hour-warn { width: 100%; text-align: center; font-family: 'Crimson Pro', serif; font-size: 16px; line-height: 1.4; }
@@ -355,8 +357,11 @@ function goTo(screenId, _fromPopState) {
     try { history.pushState({ spgoScreen: screenId }, '', location.pathname + location.search + location.hash); } catch(e) {}
   }
 }
-window.addEventListener('popstate', function(e) { goTo((e.state && e.state.spgoScreen) || 'screen-hour-main', true); });
-try { history.replaceState({ spgoScreen: 'screen-hour-main' }, '', location.pathname + location.search + location.hash); } catch(e) {}
+window.addEventListener('popstate', function(e) { if (e.state && e.state.spgoGuard) return; goTo((e.state && e.state.spgoScreen) || 'screen-hour-main', true); });
+// Back-button floor (shared system, spgo-extras.js): launched on its own -> this home is the last back destination; launched inside SPGo -> back may leave
+if (!(window.SPGo && SPGo.homeGuard && SPGo.homeGuard({ home: 'screen-hour-main' }))) {
+  try { history.replaceState({ spgoScreen: 'screen-hour-main' }, '', location.pathname + location.search + location.hash); } catch(e) {}
+}
 
 // ── JSONP helper ──
 function gasJsonp(params, onSuccess, onError, timeoutMs) {
