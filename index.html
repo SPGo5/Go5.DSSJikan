@@ -116,7 +116,7 @@
 .hr-hours-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 10px; row-gap: 32px; padding-bottom: 26px; }   /* the row gap is FIXED and always has room for the note under a button */
 /* Two-tone button (OVERRIDE of the shared pressable-button rule: only the colours; set by jikan-rules.txt through --hr-top-c / --hr-bot-c) */
 /* top colour fades into the bottom colour: long eased (smoothstep) fade, 9 steps, so no visible line */
-.hr-hour.hr-two { background: linear-gradient(to bottom, var(--hr-top-c, #1b2a8f) 0, color-mix(in srgb, var(--hr-bot-c, #0b1466) 0.0%, var(--hr-top-c, #1b2a8f)) 38.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 4.3%, var(--hr-top-c, #1b2a8f)) 41.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 15.6%, var(--hr-top-c, #1b2a8f)) 44.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 31.6%, var(--hr-top-c, #1b2a8f)) 47.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 50.0%, var(--hr-top-c, #1b2a8f)) 50.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 68.4%, var(--hr-top-c, #1b2a8f)) 53.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 84.4%, var(--hr-top-c, #1b2a8f)) 56.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 95.7%, var(--hr-top-c, #1b2a8f)) 59.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 100.0%, var(--hr-top-c, #1b2a8f)) 62.0px, var(--hr-bot-c, #0b1466) 100%); }
+.hr-hour.hr-two { background: linear-gradient(to bottom, var(--hr-top-c, #1b2a8f) 0, color-mix(in srgb, var(--hr-bot-c, #0b1466) 0.0%, var(--hr-top-c, #1b2a8f)) 56.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 4.3%, var(--hr-top-c, #1b2a8f)) 59.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 15.6%, var(--hr-top-c, #1b2a8f)) 62.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 31.6%, var(--hr-top-c, #1b2a8f)) 65.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 50.0%, var(--hr-top-c, #1b2a8f)) 68.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 68.4%, var(--hr-top-c, #1b2a8f)) 71.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 84.4%, var(--hr-top-c, #1b2a8f)) 74.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 95.7%, var(--hr-top-c, #1b2a8f)) 77.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 100.0%, var(--hr-top-c, #1b2a8f)) 80.0px, var(--hr-bot-c, #0b1466) 100%); }
 .hr-hour { position: relative; }
 .hr-cell { position: relative; min-width: 0; }
 .hr-cell > .hr-hour { width: 100%; }
@@ -125,7 +125,7 @@
 .hr-grid-note { margin: 0 0 12px; }
 /* ALL 12 buttons have the same height (the height of the ones with an emoji line); the time never wraps */
 /* current hour of today, shown right under the header on the first screen */
-.hr-now-card { width: 100%; display: flex; justify-content: center; min-height: 100px; margin: 4px 0 26px; }
+.hr-now-card { width: 100%; display: flex; justify-content: center; min-height: 118px; margin: 4px 0 26px; }
 .hr-now-card .hr-cell { width: min(48%, 200px); }
 .hr-more { width: 100%; max-width: 420px; margin: 6px 0 4px; }
 .hr-hour.hr-now { z-index: 3; transform: scale(1.07); box-shadow: 0 0 14px 5px rgba(var(--hr-now-rgb, 204,255,0), 0.9), 0 0 32px 10px rgba(var(--hr-now-rgb, 204,255,0), 0.45), inset 0 1px 0 rgba(255,255,255,0.25); animation: hrNow 2.2s ease-in-out infinite; }
