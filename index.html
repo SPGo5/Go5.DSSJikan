@@ -78,7 +78,6 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 8px 0 24px;
 }
 .hr-res-date {
   font-family: 'Cinzel', serif;
@@ -98,7 +97,7 @@
 /* Result box look comes from shared .result-box (spgo-core.css); only layout here */
 .hr-res-panel { width: 100%; text-align: left; }
 /* ── Date info block (shown on the result screen and the DG screen) ── */
-.hr-info { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.hr-info { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--space-in-block); }
 .hr-datebar { width: 100%; display: flex; align-items: center; gap: 10px; }
 .hr-datebox { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 6px; }   /* information, not a button: no box, no border, no shade */
 .hr-datebox .hr-res-date  { margin: 0; font-size: 20px; }
@@ -113,30 +112,31 @@
 .hr-han { font-size: 26px; color: #f5f0e8; text-shadow: 0 0 6px rgba(255,255,255,0.35); }
 
 /* ── Hours (Tier 1) ── */
-.hr-hours-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 10px; row-gap: 32px; padding-bottom: 26px; }   /* the row gap is FIXED and always has room for the note under a button */
+.hr-hours-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 10px; row-gap: 32px; padding-bottom: 20px; }   /* the row gap is FIXED and always has room for the note under a button */
 /* Two-tone button (OVERRIDE of the shared pressable-button rule: only the colours; set by jikan-rules.txt through --hr-top-c / --hr-bot-c) */
-/* top colour fades into the bottom colour: long eased (smoothstep) fade, 9 steps, so no visible line */
-.hr-hour.hr-two { background: linear-gradient(to bottom, var(--hr-top-c, #1b2a8f) 0, color-mix(in srgb, var(--hr-bot-c, #0b1466) 0.0%, var(--hr-top-c, #1b2a8f)) 56.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 4.3%, var(--hr-top-c, #1b2a8f)) 59.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 15.6%, var(--hr-top-c, #1b2a8f)) 62.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 31.6%, var(--hr-top-c, #1b2a8f)) 65.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 50.0%, var(--hr-top-c, #1b2a8f)) 68.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 68.4%, var(--hr-top-c, #1b2a8f)) 71.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 84.4%, var(--hr-top-c, #1b2a8f)) 74.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 95.7%, var(--hr-top-c, #1b2a8f)) 77.0px, color-mix(in srgb, var(--hr-bot-c, #0b1466) 100.0%, var(--hr-top-c, #1b2a8f)) 80.0px, var(--hr-bot-c, #0b1466) 100%); }
+/* top colour fades into the bottom colour: long eased (smoothstep) fade, 9 steps, so no visible line. Mixed in OKLAB (not RGB): RGB mixing of a bright green with navy passes through a muddy DARK green; OKLAB keeps the colours cleaner. */
+.hr-hour.hr-two { background: linear-gradient(to bottom, var(--hr-top-c, #1b2a8f) 0, color-mix(in oklab, var(--hr-bot-c, #0b1466) 0.0%, var(--hr-top-c, #1b2a8f)) 70.0px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 4.3%, var(--hr-top-c, #1b2a8f)) 72.5px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 15.6%, var(--hr-top-c, #1b2a8f)) 75.0px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 31.6%, var(--hr-top-c, #1b2a8f)) 77.5px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 50.0%, var(--hr-top-c, #1b2a8f)) 80.0px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 68.4%, var(--hr-top-c, #1b2a8f)) 82.5px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 84.4%, var(--hr-top-c, #1b2a8f)) 85.0px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 95.7%, var(--hr-top-c, #1b2a8f)) 87.5px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 100.0%, var(--hr-top-c, #1b2a8f)) 90.0px, var(--hr-bot-c, #0b1466) 100%); }
 .hr-hour { position: relative; }
 .hr-cell { position: relative; min-width: 0; }
 .hr-cell > .hr-hour { width: 100%; }
 .hr-hours-grid { align-items: start; }
 .hr-now-label { position: absolute; left: -4px; right: -4px; top: calc(100% + 4px); white-space: nowrap; --note-color: var(--hr-now, #ccff00); }   /* font / size come from the shared .sp-note; only the colour is set */
-.hr-grid-note { margin: 0 0 12px; }
+.hr-grid-note { margin: 0; }
 /* ALL 12 buttons have the same height (the height of the ones with an emoji line); the time never wraps */
 /* current hour of today, shown right under the header on the first screen */
-.hr-now-card { width: 100%; display: flex; justify-content: center; min-height: 118px; margin: 4px 0 26px; }
+.hr-now-card { width: 100%; display: flex; justify-content: center; min-height: 126px; padding-bottom: 20px; }
 .hr-now-card .hr-cell { width: min(48%, 200px); }
-.hr-more { width: 100%; max-width: 420px; margin: 6px 0 4px; }
+.hr-more { width: 100%; max-width: 420px; }
 .hr-hour.hr-now { z-index: 3; transform: scale(1.07); box-shadow: 0 0 14px 5px rgba(var(--hr-now-rgb, 204,255,0), 0.9), 0 0 32px 10px rgba(var(--hr-now-rgb, 204,255,0), 0.45), inset 0 1px 0 rgba(255,255,255,0.25); animation: hrNow 2.2s ease-in-out infinite; }
 @keyframes hrNow { 0%, 100% { box-shadow: 0 0 12px 4px rgba(var(--hr-now-rgb, 204,255,0), 0.8), 0 0 26px 8px rgba(var(--hr-now-rgb, 204,255,0), 0.35), inset 0 1px 0 rgba(255,255,255,0.25); } 50% { box-shadow: 0 0 20px 7px rgba(var(--hr-now-rgb, 204,255,0), 1), 0 0 42px 14px rgba(var(--hr-now-rgb, 204,255,0), 0.55), inset 0 1px 0 rgba(255,255,255,0.25); } }
 .hr-hour-head { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 6px 6px; }   /* information, not a button: no box, no border, no shade */
 .hr-hour-head .hr-hour-range { font-family: 'Crimson Pro', serif; font-size: 15px; color: #f5f0e8; margin-top: 2px; }
 .hr-hours-box { padding: 12px 6px; }
+/* The colours of the hour button also colour the CONTENT of the hour: left column = top colour, right column = bottom colour (same rules, jikan-rules.txt), blended smoothly across the middle so there is no line */
+.star-cols.hr-two-h { border-radius: 10px; background: linear-gradient(to right, var(--hr-left, transparent) 0, var(--hr-left, transparent) 40%, color-mix(in oklab, var(--hr-right, transparent) 4.3%, var(--hr-left, transparent)) 42.5%, color-mix(in oklab, var(--hr-right, transparent) 15.6%, var(--hr-left, transparent)) 45%, color-mix(in oklab, var(--hr-right, transparent) 31.6%, var(--hr-left, transparent)) 47.5%, color-mix(in oklab, var(--hr-right, transparent) 50%, var(--hr-left, transparent)) 50%, color-mix(in oklab, var(--hr-right, transparent) 68.4%, var(--hr-left, transparent)) 52.5%, color-mix(in oklab, var(--hr-right, transparent) 84.4%, var(--hr-left, transparent)) 55%, color-mix(in oklab, var(--hr-right, transparent) 95.7%, var(--hr-left, transparent)) 57.5%, var(--hr-right, transparent) 60%, var(--hr-right, transparent) 100%); }
+.star-cols.hr-two-h .star-good { color: var(--hr-left-fg, #f5f0e8); }
+.star-cols.hr-two-h .star-bad  { color: var(--hr-right-fg, #f5f0e8); }
 .hr-hour-warn { width: 100%; text-align: center; font-family: 'Crimson Pro', serif; font-size: 16px; line-height: 1.4; }
-.hr-qmdj-toggle { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 8px; border-radius: 12px; font-family: 'Crimson Pro', serif; font-size: 17px; }   /* look = the shared pressable-button rule (sp-btn) */
-.hr-qmdj-toggle .hr-chev { display: inline-block; transition: transform 0.25s ease; color: var(--sky); }
-.hr-qmdj-toggle.open .hr-chev { transform: rotate(180deg); }
 .hr-qmdj-box { display: none; width: 100%; }
 .hr-qmdj-box.open { display: block; }
 .hr-qmdj-box .star-col { color: #f5f0e8; font-size: 18px; }
@@ -145,7 +145,7 @@
 .hr-qmdj-100f .hr-cap { margin-bottom: 4px; }
 
 /* ── Quick date buttons (T-1 / Today / T+1 / T+2) ── */
-.hr-quick-row { display: flex; gap: 8px; width: 100%; max-width: 420px; margin-bottom: 6px; }
+.hr-quick-row { display: flex; gap: 8px; width: 100%; max-width: 420px; }
 .hr-quick { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .hr-quick button {   /* OVERRIDE of the shared pressable-button rule (colours) */
   width: 100%;
@@ -256,8 +256,9 @@
     <button class="back-btn" type="button" onclick="hrBackToKosame()">‹<span class="back-btn-label">Kosame DSS</span></button>
   </div>
   <div class="sp-header" data-header="app-header.txt" data-name="DSS Jikan 時間" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
+  <div class="sp-blocks">
   <div class="hr-now-card" id="hr-now-card"></div>
-  <div class="section-divider section-divider--major"></div>
+  <div class="section-divider"></div>
   <div class="hr-more">
     <div class="sp-section-title">To view other hours of today, or hours of other dates</div>
     <svg class="sp-chevrons" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg>
@@ -268,9 +269,10 @@
     <div class="hr-quick"><button class="sp-btn" type="button" onclick="hrQuick(1)">T+1</button><div class="hr-quick-date" id="hr-qd-1"></div></div>
     <div class="hr-quick"><button class="sp-btn" type="button" onclick="hrQuick(2)">T+2</button><div class="hr-quick-date" id="hr-qd-2"></div></div>
   </div>
-  <div class="section-divider section-divider--major"></div>
+  <div class="section-divider"></div>
   <div id="hr-picker" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
   <button class="sp-btn hr-go" id="hr-go" type="button" onclick="hrGo()">Show Hours</button>
+  </div>
   <div class="sp-footer" data-stat="visits_jikan"></div>
 </div>
 
@@ -280,11 +282,13 @@
   <div class="sp-page-bg-dim"></div>
   <div class="inner-header"><button class="back-btn" type="button" onclick="hrBackFromHours()">‹<span class="back-btn-label" id="hr-hours-back-label"></span></button></div>
   <div class="sp-header" data-home data-header="app-header.txt" data-name="DSS Jikan 時間" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
-  <div class="hr-result-wrap">
+  <div class="hr-result-wrap sp-blocks">
     <div class="hr-info" id="hr-hours-info"></div>
-    <div class="section-divider section-divider--major"></div>
-    <p class="sp-note hr-grid-note">Select an hour below to view its detailed analysis.</p>
-    <div class="hr-hours-grid" id="hr-hours-grid"></div>
+    <div class="section-divider"></div>
+    <div class="sp-block">
+      <p class="sp-note hr-grid-note">Select an hour below to view its detailed analysis.</p>
+      <div class="hr-hours-grid" id="hr-hours-grid"></div>
+    </div>
   </div>
   <div class="sp-footer" data-stat="visits_jikan"></div>
 </div>
@@ -295,20 +299,25 @@
   <div class="sp-page-bg-dim"></div>
   <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hour-hours')">‹<span class="back-btn-label">Hours</span></button></div>
   <div class="sp-header" data-home data-header="app-header.txt" data-name="DSS Jikan 時間" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
-  <div class="hr-result-wrap">
+  <div class="hr-result-wrap sp-blocks">
     <div class="hr-info" id="hr-hour-info"></div>
-    <div class="section-divider section-divider--major"></div>
-    <div class="hr-hour-head" id="hr-hour-head"></div>
-    <div class="hr-hour-warn warning-text" id="hr-hour-warn"></div>
-    <div class="hr-res-panel result-box hr-hours-box">
-      <div class="star-cols" id="hr-hour-cols"></div>
+    <div class="section-divider"></div>
+    <div class="sp-block">
+      <div class="hr-hour-head" id="hr-hour-head"></div>
+      <div class="hr-hour-warn warning-text" id="hr-hour-warn"></div>
+      <div class="hr-res-panel result-box hr-hours-box">
+        <div class="star-cols hr-content-cols" id="hr-hour-cols"></div>
+      </div>
     </div>
-    <button class="sp-btn hr-qmdj-toggle" id="hr-qmdj-toggle" type="button" onclick="hrQmdjToggle()">
-      <span>Expand to view ☯️ QMDJ of the hour</span><span class="hr-chev">▼</span>
-    </button>
-    <div class="hr-res-panel result-box hr-hours-box hr-qmdj-box" id="hr-qmdj-box">
-      <div class="star-cols" id="hr-qmdj-cols"></div>
-      <div class="hr-qmdj-100f" id="hr-qmdj-100f"></div>
+    <div class="sp-block">
+      <div class="sp-fold">
+        <div class="sp-note" id="hr-qmdj-text">Expand to view ☯️ QMDJ of the hour</div>
+        <button class="sp-fold-btn" id="hr-qmdj-toggle" type="button" aria-expanded="false" aria-label="Expand or collapse QMDJ of the hour" onclick="hrQmdjToggle()"><span class="sp-fold-line"></span><svg class="sp-fold-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l7 8 7-8z"/></svg><span class="sp-fold-line"></span></button>
+      </div>
+      <div class="hr-res-panel result-box hr-hours-box hr-qmdj-box" id="hr-qmdj-box">
+        <div class="star-cols" id="hr-qmdj-cols"></div>
+        <div class="hr-qmdj-100f" id="hr-qmdj-100f"></div>
+      </div>
     </div>
   </div>
   <div class="sp-footer" data-stat="visits_jikan"></div>
@@ -514,7 +523,13 @@ function hrFsIcon() {}
 
 const HR_MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 let hrBusy = false, hrPicker = null, hrCurrent = null, hrDirect = false;
-let hrStarsCache = {}, hrHourCache = {}, hrHoursList = [];
+// Scanned hours / dates are kept for the whole visit (this tab / this opening of the app) and forgotten when it is closed: sessionStorage
+function hrCacheLoad(k) { try { return JSON.parse(sessionStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
+function hrCacheSave(k, o) {
+  try { sessionStorage.setItem(k, JSON.stringify(o)); }
+  catch (e) { try { const ks = Object.keys(o); ks.slice(0, Math.ceil(ks.length / 2)).forEach(function (x) { delete o[x]; }); sessionStorage.setItem(k, JSON.stringify(o)); } catch (e2) {} }
+}
+let hrStarsCache = hrCacheLoad('jikan_stars_v1'), hrHourCache = hrCacheLoad('jikan_hours_v1'), hrHoursList = [];
 
 function hrPad2(n) { return (n < 10 ? '0' : '') + n; }
 function hrOffsetDate(off) { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + off); }
@@ -591,7 +606,7 @@ function hrLoadStars(y, m, d, done) {
   const k = y + '-' + m + '-' + d;
   if (hrStarsCache[k]) { done(hrStarsCache[k]); return; }
   gasJsonp('action=stars&y=' + y + '&m=' + m + '&d=' + d, function (data) {
-    if (data && !data.error) { data.y = data.y || y; data.m = data.m || m; data.d = data.d || d; hrStarsCache[k] = data; done(data); } else done(data || { error: 'empty' });
+    if (data && !data.error) { data.y = data.y || y; data.m = data.m || m; data.d = data.d || d; hrStarsCache[k] = data; hrCacheSave('jikan_stars_v1', hrStarsCache); done(data); } else done(data || { error: 'empty' });
   }, function (err) { done({ error: err }); }, 20000);
 }
 function hrInfoData() { return (hrCurrent && hrStarsCache[hrKey(hrCurrent)]) || hrCurrent; }
@@ -754,7 +769,7 @@ function hrFetchHour(cur, branch, cb) {
   const key = hrKey(cur) + '|' + branch;
   if (hrHourCache[key]) { cb(hrHourCache[key]); return; }
   gasJsonp('action=hour&y=' + cur.y + '&m=' + cur.m + '&d=' + cur.d + '&h=' + encodeURIComponent(branch) + '&email=' + encodeURIComponent(hrSavedEmail()), function (data) {
-    if (data && !data.error) hrHourCache[key] = data;
+    if (data && !data.error) { hrHourCache[key] = data; hrCacheSave('jikan_hours_v1', hrHourCache); }
     cb(data || { error: 'empty' });
   }, function (err) { cb({ error: String(err) }); }, 25000);
 }
@@ -810,7 +825,7 @@ function hrOpenHour(branch) {
     if (data && data.error === 'tier') { hrTierOK(); return; }
     if (data && (data.error === 'no_year' || data.error === 'no_date')) { hrShowPop('Hours not available', '', 'No hours data was found for this date.'); return; }
     if (!data || data.error) { hrShowPop('Something went wrong', '', 'The server replied: ' + ((data && data.error) || 'unknown') + ' (the backend may need to be redeployed).'); return; }
-    hrHourCache[key] = data;
+    hrHourCache[key] = data; hrCacheSave('jikan_hours_v1', hrHourCache);
     hrShowHour(data);
   }, function (err) { hrBusyHide(); hrShowPop('Connection problem', '', 'The server could not be reached (' + err + '). Please try again.'); }, 25000);
 }
@@ -853,6 +868,7 @@ function hrBuildInfo(box, data) {
     pil.appendChild(b);
   });
   box.appendChild(pil);
+  box.appendChild(SPGo.clock());      // real time of the device, blinking colon
 }
 
 
@@ -933,17 +949,34 @@ function hrPaint(el, text) {
 }
 
 
-// One column of lines; empty lines keep their space, "....." lines are drawn faint
+// One column of lines. The sheet uses two helper marks that are NOT shown: a lone "." (only there to line the two columns up) and the 🆗 marker (only for the spreadsheet's conditional colours).
+// The line they sit on stays as an EMPTY line, so the two columns stay aligned. "....." (3 or more) is drawn faint.
+function hrCleanLine(t) {
+  t = String(t == null ? '' : t).replace(/🆗/g, '').replace(/\uFE0F/g, '');
+  if (/^\s*[.．。·・]{1,2}\s*$/.test(t)) return '';
+  return t.trim() === '' ? '' : t;
+}
 function hrStarCol(lines, cls) {
   const col = document.createElement('div');
   col.className = 'star-col' + (cls ? ' ' + cls : '');
-  (lines || []).forEach(function (t) {
+  (lines || []).forEach(function (raw) {
+    const t = hrCleanLine(raw);
     const d = document.createElement('div');
     d.className = 'star-line' + (/^\.{3,}$/.test(t) ? ' sep' : '');
-    d.textContent = t;
+    d.textContent = t === '' ? '\u00A0' : t;
     col.appendChild(d);
   });
   return col;
+}
+// The button colours (top = from the left side, bottom = from the right side) also colour the left / right column of the content
+function hrColourContent(cols, data) {
+  cols.classList.remove('hr-two-h');
+  ['--hr-left', '--hr-right', '--hr-left-fg', '--hr-right-fg'].forEach(function (k) { cols.style.removeProperty(k); });
+  if (!data || data.error) return;
+  const d = hrDecide(data);
+  if (hrIsHex(d.top)) { cols.style.setProperty('--hr-left', d.top); cols.style.setProperty('--hr-left-fg', hrAutoFg(d.top)); }
+  if (hrIsHex(d.bottom)) { cols.style.setProperty('--hr-right', d.bottom); cols.style.setProperty('--hr-right-fg', hrAutoFg(d.bottom)); }
+  cols.classList.toggle('hr-two-h', hrIsHex(d.top) || hrIsHex(d.bottom));
 }
 
 
@@ -969,9 +1002,10 @@ function hrShowHour(data) {
 
   const cols = document.getElementById('hr-hour-cols');
   cols.innerHTML = '';
-  cols.className = 'star-cols' + (data.ok ? ' is-ok' : '');
+  cols.className = 'star-cols hr-content-cols';
   cols.appendChild(hrStarCol(data.good, 'star-good'));
   cols.appendChild(hrStarCol(data.bad, 'star-bad'));
+  hrColourContent(cols, data);
 
   const q = document.getElementById('hr-qmdj-cols');
   q.innerHTML = '';
@@ -985,15 +1019,19 @@ function hrShowHour(data) {
     f.style.display = 'block';
   } else f.style.display = 'none';
 
-  document.getElementById('hr-qmdj-box').classList.remove('open');      // always starts folded
-  document.getElementById('hr-qmdj-toggle').classList.remove('open');
+  hrQmdjSet(false);      // always starts folded
   goTo('screen-hour-hour');
 }
 
-function hrQmdjToggle() {
+function hrQmdjSet(open) {
   const b = document.getElementById('hr-qmdj-toggle'), box = document.getElementById('hr-qmdj-box');
+  box.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  document.getElementById('hr-qmdj-text').textContent = open ? 'Collapse ☯️ QMDJ of the hour' : 'Expand to view ☯️ QMDJ of the hour';
+}
+function hrQmdjToggle() {
+  const box = document.getElementById('hr-qmdj-box');
   const open = !box.classList.contains('open');
-  box.classList.toggle('open', open); b.classList.toggle('open', open);
+  hrQmdjSet(open);
   if (open) setTimeout(function () { try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 50);
 }
 
