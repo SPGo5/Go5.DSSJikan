@@ -542,6 +542,7 @@ function hrSetBusy(b) { hrBusy = b; document.querySelectorAll('.hr-arrow').forEa
 
 // Pop-up (message): X top right, the dark area also closes it
 function hrShowPop(title, sub, text) {
+  document.getElementById('hr-pop-title').classList.add('sp-status'); document.getElementById('hr-pop-text').classList.add('sp-status');   // every pop-up here is a status message
   document.getElementById('hr-pop-title').textContent = title;
   document.getElementById('hr-pop-sub').textContent = sub || '';
   document.getElementById('hr-pop-sub').style.display = sub ? 'block' : 'none';
