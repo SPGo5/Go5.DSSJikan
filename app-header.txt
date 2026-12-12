@@ -3,5 +3,5 @@
 # Format:   name | text      One line each. # = note. Keep the  |  . Logo = a DIRECT image link.
 # ⚠ If a line is wrong or missing the page uses the built-in text, nothing breaks.
 name | DSS Jikan 時間
-logo | https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png
+logo | https://i.postimg.cc/B60cRBRp/Jikan-no-glow.png
 sub | DS (iii) Ajisai
