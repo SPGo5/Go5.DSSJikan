@@ -1,5 +1,5 @@
 {
-  "name": "Jikan 時間",
+  "name": "🕒",
   "short_name": "Jikan",
   "description": "DS (iii) Ajisai",
   "start_url": ".",
@@ -8,7 +8,7 @@
   "background_color": "#00004a",
   "theme_color": "#00004a",
   "icons": [
-    { "src": "https://i.postimg.cc/5yGHWx6H/Jikan-glow-green.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "https://i.postimg.cc/5yGHWx6H/Jikan-glow-green.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "https://i.postimg.cc/MKpmB8Nm/Jikan-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "https://i.postimg.cc/GhmxD1Vq/jikan-512x512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
