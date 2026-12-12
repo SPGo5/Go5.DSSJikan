@@ -115,8 +115,8 @@
 /* ── Hours (Tier 1) ── */
 .hr-hours-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 10px; row-gap: 32px; padding-bottom: 20px; }   /* the row gap is FIXED and always has room for the note under a button */
 /* Two-tone button (OVERRIDE of the shared pressable-button rule: only the colours; set by jikan-rules.txt through --hr-top-c / --hr-bot-c) */
-/* top colour fades into the bottom colour: long eased (smoothstep) fade, 9 steps, so no visible line. Mixed in OKLAB (not RGB): RGB mixing of a bright green with navy passes through a muddy DARK green; OKLAB keeps the colours cleaner. */
-.hr-hour.hr-two { background: linear-gradient(to bottom, var(--hr-top-c, #1b2a8f) 0, color-mix(in oklab, var(--hr-bot-c, #0b1466) 0.0%, var(--hr-top-c, #1b2a8f)) 70.0px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 4.3%, var(--hr-top-c, #1b2a8f)) 72.5px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 15.6%, var(--hr-top-c, #1b2a8f)) 75.0px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 31.6%, var(--hr-top-c, #1b2a8f)) 77.5px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 50.0%, var(--hr-top-c, #1b2a8f)) 80.0px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 68.4%, var(--hr-top-c, #1b2a8f)) 82.5px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 84.4%, var(--hr-top-c, #1b2a8f)) 85.0px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 95.7%, var(--hr-top-c, #1b2a8f)) 87.5px, color-mix(in oklab, var(--hr-bot-c, #0b1466) 100.0%, var(--hr-top-c, #1b2a8f)) 90.0px, var(--hr-bot-c, #0b1466) 100%); }
+/* the top half and the bottom half are two colours; the fade between them is centred on the middle line of the button (the content is split at the same line: shared .sp-hour-up / .sp-hour-low). Mixed in OKLAB (not RGB): RGB mixing of a bright green with navy passes through a muddy DARK green. */
+.hr-hour.hr-two { background: linear-gradient(to bottom, var(--hr-top-c, #1b2a8f) 0, color-mix(in oklab, var(--hr-bot-c, #0b1466) 0.0%, var(--hr-top-c, #1b2a8f)) 40.0%, color-mix(in oklab, var(--hr-bot-c, #0b1466) 3.4%, var(--hr-top-c, #1b2a8f)) 42.2%, color-mix(in oklab, var(--hr-bot-c, #0b1466) 12.6%, var(--hr-top-c, #1b2a8f)) 44.4%, color-mix(in oklab, var(--hr-bot-c, #0b1466) 25.9%, var(--hr-top-c, #1b2a8f)) 46.7%, color-mix(in oklab, var(--hr-bot-c, #0b1466) 41.7%, var(--hr-top-c, #1b2a8f)) 48.9%, color-mix(in oklab, var(--hr-bot-c, #0b1466) 58.3%, var(--hr-top-c, #1b2a8f)) 51.1%, color-mix(in oklab, var(--hr-bot-c, #0b1466) 74.1%, var(--hr-top-c, #1b2a8f)) 53.3%, color-mix(in oklab, var(--hr-bot-c, #0b1466) 87.4%, var(--hr-top-c, #1b2a8f)) 55.6%, color-mix(in oklab, var(--hr-bot-c, #0b1466) 96.6%, var(--hr-top-c, #1b2a8f)) 57.8%, color-mix(in oklab, var(--hr-bot-c, #0b1466) 100.0%, var(--hr-top-c, #1b2a8f)) 60.0%, var(--hr-bot-c, #0b1466) 100%); }   /* the colour change is centred EXACTLY on the middle line (50%): solid top colour to 40%, smooth fade 40% to 60%, solid bottom colour from 60% */
 .hr-hour { position: relative; }
 .hr-cell { position: relative; min-width: 0; }
 .hr-cell > .hr-hour { width: 100%; }
@@ -705,14 +705,21 @@ function hrDecide(data) {
   return out;
 }
 function hrIsHex(c) { return !!hrHexRgb(c); }
+// 🍀 ♟️ 🎲 found in the hour's text go into the right-hand 1/5 of the button (bottom to top, in this order)
+function hrMarksOf(data) {
+  const txt = [].concat(data.good || [], data.bad || [], data.qmdjLeft || [], data.qmdjRight || []).join(' ').replace(/\uFE0F/g, '');
+  return ['🍀', '♟', '🎲'].filter(function (m) { return txt.indexOf(m) !== -1; }).map(function (m) { return m === '♟' ? '♟️' : m; });
+}
 function hrColourButton(b, data) {
   ['--hr-top-c', '--hr-bot-c', '--sp-hour-top-fg', '--sp-hour-bot-fg'].forEach(function (k) { b.style.removeProperty(k); });
   b.classList.remove('hr-two'); b.style.borderColor = ''; b.style.borderWidth = ''; b.style.removeProperty('--btn-glow');
+  SPGo.hourMarks(b, []);
   if (!data || data.error) return;
   const d = hrDecide(data);
   if (hrIsHex(d.top)) { b.style.setProperty('--hr-top-c', d.top); b.style.setProperty('--sp-hour-top-fg', hrAutoFg(d.top)); }
   if (hrIsHex(d.bottom)) { b.style.setProperty('--hr-bot-c', d.bottom); b.style.setProperty('--sp-hour-bot-fg', hrAutoFg(d.bottom)); }
   b.classList.toggle('hr-two', hrIsHex(d.top) || hrIsHex(d.bottom));
+  const marks = hrMarksOf(data); SPGo.hourMarks(b, marks);
   if (hrIsHex(d.border)) { b.style.borderColor = d.border; b.style.borderWidth = '2.5px'; b.style.setProperty('--btn-glow', hrHexRgb(d.border).join(',')); }
 }
 
