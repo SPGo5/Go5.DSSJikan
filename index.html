@@ -137,7 +137,7 @@
 .star-cols.hr-two-h { border-radius: 10px; background: linear-gradient(to right, var(--hr-left, transparent) 0, var(--hr-left, transparent) 40%, color-mix(in oklab, var(--hr-right, transparent) 4.3%, var(--hr-left, transparent)) 42.5%, color-mix(in oklab, var(--hr-right, transparent) 15.6%, var(--hr-left, transparent)) 45%, color-mix(in oklab, var(--hr-right, transparent) 31.6%, var(--hr-left, transparent)) 47.5%, color-mix(in oklab, var(--hr-right, transparent) 50%, var(--hr-left, transparent)) 50%, color-mix(in oklab, var(--hr-right, transparent) 68.4%, var(--hr-left, transparent)) 52.5%, color-mix(in oklab, var(--hr-right, transparent) 84.4%, var(--hr-left, transparent)) 55%, color-mix(in oklab, var(--hr-right, transparent) 95.7%, var(--hr-left, transparent)) 57.5%, var(--hr-right, transparent) 60%, var(--hr-right, transparent) 100%); }
 .star-cols.hr-two-h .star-good { color: var(--hr-left-fg, #f5f0e8); }
 .star-cols.hr-two-h .star-bad  { color: var(--hr-right-fg, #f5f0e8); }
-.hr-hour-warn { width: 100%; text-align: center; font-family: 'Crimson Pro', serif; font-size: 16px; line-height: 1.4; }
+.hr-hour-warn { width: 100%; }
 .hr-qmdj-box { display: none; width: 100%; }
 .hr-qmdj-box.open { display: block; }
 .hr-qmdj-box .star-col { color: #f5f0e8; font-size: 18px; }
@@ -191,7 +191,7 @@
 <div id="profile-pic-modal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,40,0.92); flex-direction:column; align-items:center; justify-content:center; padding:24px;">
   <div style="background:#000073; border:1px solid rgba(0,191,255,0.3); border-radius:16px; padding:24px; width:100%; max-width:380px; display:flex; flex-direction:column; align-items:center; gap:16px;">
     <div style="font-family:'Cinzel',serif; font-size:14px; color:var(--sky,#00BFFF); letter-spacing:0.12em;">Change Profile Pic</div>
-    <div style="font-family:'Crimson Pro',serif; font-size:12px; font-style:italic; color:rgba(255,100,100,0.8); text-align:center;">Replacing this photo permanently deletes it. There's no profile album like Facebook.</div>
+    <div class="sp-hint sp-warn" style="margin:0;">Replacing this photo permanently deletes it. There's no profile album like Facebook.</div>
     <div id="ppu-step1" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:12px;">
       <label style="width:100%; padding:14px; background:rgba(0,191,255,0.1); border:1px dashed rgba(0,191,255,0.4); border-radius:10px; text-align:center; cursor:pointer; font-family:'Crimson Pro',serif; font-size:14px; color:#00BFFF;">
         📁 Pick a photo
