@@ -125,8 +125,10 @@
 .hr-grid-note { margin: 0; }
 /* ALL 12 buttons have the same height (the height of the ones with an emoji line); the time never wraps */
 /* current hour of today, shown right under the header on the first screen */
-.hr-now-card { width: 100%; display: flex; justify-content: center; min-height: 126px; padding-bottom: 20px; }
-.hr-now-card .hr-cell { width: min(48%, 200px); }
+.hr-hourbar { width: 100%; display: flex; align-items: center; gap: 10px; }
+.hr-hourbar .hr-hour-head { flex: 1; min-width: 0; }
+.hr-another { display: block; margin: 0 auto; width: 80%; max-width: 330px; padding: 14px 8px; font-family: "IM Fell English", serif; font-size: 17px; font-weight: 700; letter-spacing: 0.06em; }
+.hr-info .sp-clock { margin-top: calc(var(--space-block) - var(--space-in-block)); }   /* standard section spacing between the day pillars and the clock */
 .hr-more { width: 100%; max-width: 420px; }
 .hr-hour.hr-now { z-index: 3; transform: scale(1.07); box-shadow: 0 0 14px 5px rgba(var(--hr-now-rgb, 204,255,0), 0.9), 0 0 32px 10px rgba(var(--hr-now-rgb, 204,255,0), 0.45), inset 0 1px 0 rgba(255,255,255,0.25); animation: hrNow 2.2s ease-in-out infinite; }
 @keyframes hrNow { 0%, 100% { box-shadow: 0 0 12px 4px rgba(var(--hr-now-rgb, 204,255,0), 0.8), 0 0 26px 8px rgba(var(--hr-now-rgb, 204,255,0), 0.35), inset 0 1px 0 rgba(255,255,255,0.25); } 50% { box-shadow: 0 0 20px 7px rgba(var(--hr-now-rgb, 204,255,0), 1), 0 0 42px 14px rgba(var(--hr-now-rgb, 204,255,0), 0.55), inset 0 1px 0 rgba(255,255,255,0.25); } }
@@ -258,10 +260,8 @@
   </div>
   <div class="sp-header" data-name="DSS Jikan 時間" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
   <div class="sp-blocks">
-  <div class="hr-now-card" id="hr-now-card"></div>
-  <div class="section-divider"></div>
   <div class="hr-more">
-    <div class="sp-section-title">To view other hours of today, or hours of other dates</div>
+    <div class="sp-section-title">To view the hours of another date</div>
     <svg class="sp-chevrons" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg>
   </div>
   <div class="hr-quick-row">
@@ -304,7 +304,11 @@
     <div class="hr-info" id="hr-hour-info"></div>
     <div class="section-divider"></div>
     <div class="sp-block">
-      <div class="hr-hour-head" id="hr-hour-head"></div>
+      <div class="hr-hourbar">
+        <button class="sp-btn hr-arrow" id="hr-hprev" type="button" aria-label="Previous hour" onclick="hrHourStep(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>
+        <div class="hr-hour-head" id="hr-hour-head"></div>
+        <button class="sp-btn hr-arrow" id="hr-hnext" type="button" aria-label="Next hour" onclick="hrHourStep(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+      </div>
       <div class="hr-hour-warn warning-text" id="hr-hour-warn"></div>
       <div class="hr-res-panel result-box hr-hours-box">
         <div class="star-cols hr-content-cols" id="hr-hour-cols"></div>
@@ -320,8 +324,17 @@
         <div class="hr-qmdj-100f" id="hr-qmdj-100f"></div>
       </div>
     </div>
+    <div class="sp-block"><button class="sp-btn hr-another" type="button" onclick="hrPickHour()">Check another hour of this day</button></div>
   </div>
   <div class="sp-footer" data-stat="visits_jikan"></div>
+</div>
+
+<!-- Hour pick-list pop-up (the 12 hours of the day shown) -->
+<div id="hr-hourpop" class="sp-pop sp-pop-clear">
+  <div class="sp-pop-card">
+    <div class="sp-pop-title" id="hr-hourpop-title">Choose an hour</div>
+    <div class="hr-hours-grid" id="hr-hourpop-grid"></div>
+  </div>
 </div>
 
 <!-- Message pop-up (X top right; the dark area also closes it) -->
@@ -579,9 +592,10 @@ function hourEnter() {
   hrFsEnter();
   if (!hrTierOK()) { goTo('screen-hour-main'); return; }
   goTo('screen-hour-main');
-  hrLoadNowCard();
   document.getElementById('hr-back-row').style.display = hrFromKosame() ? 'flex' : 'none';
   hrUpdateQuickLabels();
+  // straight to the content of the hour you are in now (back = the 12 hours of that day, back again = the date page)
+  const t = hrNowTarget(); hrThen = t.branch; hrDirect = false; hrOpenHours(t.y, t.m, t.d);
 }
 function hrEnterDirect() {
   hrFsEnter();
@@ -724,27 +738,6 @@ function hrMakeCell(x, data, onclick) {
   cell.appendChild(b);
   return cell;
 }
-// Current-hour card (first screen): the hour you are in right now, with its colours, glow and label
-let hrNowCardKey = '';
-function hrLoadNowCard() {
-  const box = document.getElementById('hr-now-card'); if (!box) return;
-  const t = hrNowTarget(), key = t.y + '-' + t.m + '-' + t.d + t.branch;
-  hrNowCardKey = key;
-  (hrReady || Promise.resolve()).then(function () {
-    const x = hrHourInfo(t.branch);
-    hrFetchHour({ y: t.y, m: t.m, d: t.d }, t.branch, function (r) {
-      if (hrNowCardKey !== key) return;
-      if (r && r.error === 'tier') { hrTierOK(); return; }
-      box.innerHTML = '';
-      const cell = hrMakeCell(x, r, function () { hrThen = t.branch; hrDirect = false; hrOpenHours(t.y, t.m, t.d); });
-      hrNowVars(box);
-      cell.querySelector('.hr-hour').classList.add('hr-now');
-      const lab = document.createElement('div'); lab.className = 'sp-note hr-now-label'; lab.textContent = hrRules.cur.text || 'Current hour';
-      cell.appendChild(lab);
-      box.appendChild(cell);
-    });
-  });
-}
 var hrThen = null;
 function hrMarkNow() {
   const grid = document.getElementById('hr-hours-grid');
@@ -762,8 +755,7 @@ function hrMarkNow() {
   const lab = document.createElement('div'); lab.className = 'sp-note hr-now-label'; lab.textContent = hrRules.cur.text || 'Current hour';
   cells[idx].appendChild(lab);
 }
-setInterval(function () { if (hrCurrent && document.querySelector('.screen.active') && document.querySelector('.screen.active').id === 'screen-hour-hours') hrMarkNow();   const sc = document.querySelector('.screen.active');
-  if (sc && sc.id === 'screen-hour-main') { const t = hrNowTarget(); if (hrNowCardKey && hrNowCardKey !== t.y + '-' + t.m + '-' + t.d + t.branch) hrLoadNowCard(); }
+setInterval(function () { if (hrCurrent && document.querySelector('.screen.active') && document.querySelector('.screen.active').id === 'screen-hour-hours') hrMarkNow();
 }, 30000);
 
 // One hour of the backend (cached); cb(data) gets the reply or {error}
@@ -982,7 +974,26 @@ function hrColourContent(cols, data) {
 }
 
 
+var hrCurHour = '';
+function hrHourStep(delta) {
+  const i = hrHoursList.findIndex(function (x) { return x[0] === hrCurHour; }), n = i + delta;
+  if (i < 0 || n < 0 || n >= hrHoursList.length) return;
+  hrOpenHour(hrHoursList[n][0]);
+}
+// pop-up with the 12 hour buttons of the day on show
+function hrPickHour() {
+  const grid = document.getElementById('hr-hourpop-grid'), pop = document.getElementById('hr-hourpop');
+  grid.innerHTML = '';
+  hrHoursList.forEach(function (x) {
+    const cell = hrMakeCell(x, hrHourCache[hrKey(hrCurrent) + '|' + x[0]], function () { pop.style.display = 'none'; hrOpenHour(x[0]); });
+    grid.appendChild(cell);
+  });
+  pop.style.display = 'flex';
+}
 function hrShowHour(data) {
+  hrCurHour = data.hour;
+  const hi = hrHoursList.findIndex(function (x) { return x[0] === data.hour; });
+  document.getElementById('hr-hprev').disabled = hi <= 0; document.getElementById('hr-hnext').disabled = hi < 0 || hi >= hrHoursList.length - 1;
   const info = hrHourInfo(data.hour);
   hrBuildInfo(document.getElementById('hr-hour-info'), hrInfoData());
   const head = document.getElementById('hr-hour-head');
@@ -1051,6 +1062,7 @@ document.addEventListener('click', function(e) {
 });
 
 function hrStart() {
+  const hp = document.getElementById('hr-hourpop'); hp.addEventListener('click', function (e) { if (e.target === hp) hp.style.display = 'none'; });
   const pop = document.getElementById('hr-pop');
   pop.addEventListener('click', function (e) { if (e.target === pop || e.target.closest('.sp-pop-x')) hrClosePop(); });
   hrPicker = SPGo.datePicker({
