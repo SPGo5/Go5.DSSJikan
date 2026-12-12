@@ -1,3 +1,4 @@
 # Splash pool for Jikan: one DIRECT image link per line (# = note). One is picked at random each time the app opens.
+# Format:   image link | credit text   (the credit text is OPTIONAL: it shows centre-bottom on the splash while that picture is on; write e.g.  Photo by NAME, source). A line with only a link also works.
 # Empty = a plain dark-blue splash. Paste your own image links below.
 https://i.postimg.cc/RFBQ2L2Y/Reverie-boutique-clock.png
