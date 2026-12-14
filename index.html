@@ -150,27 +150,7 @@
 /* ── Quick date buttons (T-1 / Today / T+1 / T+2) ── */
 .hr-quick-row { display: flex; gap: 8px; width: 100%; max-width: 420px; }
 .hr-quick { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.hr-quick button {   /* OVERRIDE of the shared pressable-button rule (colours) */
-  width: 100%;
-  padding: 11px 2px;
-  border-radius: 10px;
-  font-family: 'Cinzel', serif;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-  background: #ffffff !important;
-  color: #000073 !important;
-  border: 1.5px solid #ffffff;
-}
-.hr-quick.hr-today button {
-  background: var(--color-today) !important;
-  border-color: var(--sky);
-  color: #ffffff !important;
-  font-weight: 700;
-  box-shadow: 0 0 10px var(--color-hub-glow);
-}
+.hr-quick button { width: 100%; padding: 11px 2px; font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.06em; }   /* size only: the look is the standard .sp-btn; today = .is-current */
 .hr-quick-date { font-family: 'Crimson Pro', serif; font-size: 12px; color: rgba(255,255,255,0.4); }
 
 
@@ -247,7 +227,8 @@
       <img class="brand-logo" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Jikan">
       <div class="brand-sub">DS (iii) Ajisai</div>
     </div>
-    <div class="sp-hint">Tap anywhere to enter</div>
+    <div class="sp-hint" style="margin-bottom:40px">Tap anywhere to enter</div>
+    <div class="version-stamp version-stamp--abs"></div>
   </div>
 </div>
 
@@ -266,7 +247,7 @@
   </div>
   <div class="hr-quick-row">
     <div class="hr-quick"><button class="sp-btn" type="button" onclick="hrQuick(-1)">T-1</button><div class="hr-quick-date" id="hr-qd-m1"></div></div>
-    <div class="hr-quick hr-today"><button class="sp-btn" type="button" onclick="hrQuick(0)">Today</button><div class="hr-quick-date" id="hr-qd-0"></div></div>
+    <div class="hr-quick hr-today"><button class="sp-btn is-current" type="button" onclick="hrQuick(0)">Today</button><div class="hr-quick-date" id="hr-qd-0"></div></div>
     <div class="hr-quick"><button class="sp-btn" type="button" onclick="hrQuick(1)">T+1</button><div class="hr-quick-date" id="hr-qd-1"></div></div>
     <div class="hr-quick"><button class="sp-btn" type="button" onclick="hrQuick(2)">T+2</button><div class="hr-quick-date" id="hr-qd-2"></div></div>
   </div>
@@ -1073,7 +1054,7 @@ function hrStart() {
   const pop = document.getElementById('hr-pop');
   pop.addEventListener('click', function (e) { if (e.target === pop || e.target.closest('.sp-pop-x')) hrClosePop(); });
   hrPicker = SPGo.datePicker({
-    mount: document.getElementById('hr-picker'), label: 'Or pick another date:', weekStart: 1, years: { mode: 'current', min: 1900 },
+    mount: document.getElementById('hr-picker'), label: 'Or pick another date:', weekStart: 1, years: SPGo.yearsOpt('hours'),
     selected: function () { return hrCurrent; },
     onPick: function () { hrGo(); }
   });
