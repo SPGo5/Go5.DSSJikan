@@ -2,7 +2,7 @@
 # Format:   image link | credit text   (the credit text is OPTIONAL: it shows centre-bottom on the splash while that picture is on; write e.g.  Photo by NAME, source). A line with only a link also works.
 # Empty = a plain dark-blue splash. Paste your own image links below.
 https://i.postimg.cc/RFBQ2L2Y/Reverie-boutique-clock.png | Reverie Boutique, Ho Chi Minh city
-https://i.postimg.cc/MKHcXHbg/2016-03-22-06-50-41-sunrise-in-Antarctica.jpg | Sunrise in Antarctica Mar 22, 2016
+https://i.postimg.cc/MKHcXHbg/2016-03-22-06-50-41-sunrise-in-Antarctica.jpg | Sunrise in Antarctica, Mar 22, 2016
 https://i.postimg.cc/1tSnzKJ0/P1040524-sun-about-to-set-on-Irrawaddy-river-Bagan-09-26-2010.jpg | Sunset on Irrawaddy River, Sept 2010
 https://i.postimg.cc/kGpgWNv4/P1040856-Sunrise-in-Quy-Nhon-or-Nha-Trang-04-18-2011.jpg | Sunrise in Quy Nhơn, Apr 2011
 https://i.postimg.cc/jSGnpTN0/P1060378-sunset-in-Kota-Kinabalu-01-29-2012.jpg | Sunset in Kota Kinabalu, Jan 2012
