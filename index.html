@@ -659,7 +659,10 @@ function hrSideText(data, side) {
   if (side === 'qmdj') return j(data.qmdjLeft) + '\n' + j(data.qmdjRight);
   return '';
 }
-function hrHas(data, word, side) { return hrSideText(data, side).indexOf(word) !== -1; }
+// Matching ignores spaces, the emoji variation mark and full-width / sub-/superscript forms (破２ = 破2 = 破 2), and a rule word may be PART of a star name
+// (the rule  轉quake「+4C」  also finds  轉 quake 「+4C」(天)  and  (地): one family, one shade).
+function hrFlat(s) { return String(s || '').normalize('NFKC').replace(/\uFE0F/g, '').replace(/\s+/g, ''); }
+function hrHas(data, word, side) { const w = hrFlat(word); return w !== '' && hrFlat(hrSideText(data, side)).indexOf(w) !== -1; }
 function hrHexRgb(h) {
   const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return null;
   const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -939,13 +942,20 @@ function hrCleanLine(t) {
   return t.trim() === '' ? '' : t;
 }
 function hrStarCol(lines, cls) {
+  if (cls) SPGo.starInfoPreload();
   const col = document.createElement('div');
   col.className = 'star-col' + (cls ? ' ' + cls : '');
-  (lines || []).forEach(function (raw) {
+  const parts = [];
+  (lines || []).forEach(function (raw) {        // stars of the same kind come on ONE line separated by commas: one star per line, no commas shown
+    if (cls) String(raw).split(/[,\uFF0C\u3001]/).forEach(function (p) { if (p.trim() !== '') parts.push(p); });
+    else parts.push(raw);
+  });
+  parts.forEach(function (raw) {
     const t = hrCleanLine(raw);
     const d = document.createElement('div');
     d.className = 'star-line' + (/^\.{3,}$/.test(t) ? ' sep' : '');
     d.textContent = t === '' ? '\u00A0' : t;
+    if (cls && t !== '' && !/^\.{3,}$/.test(t)) { d.classList.add('sp-tappable'); d.setAttribute('role', 'button'); d.addEventListener('click', function () { SPGo.starInfo(t); }); }   // tap a star = its info box
     col.appendChild(d);
   });
   return col;
