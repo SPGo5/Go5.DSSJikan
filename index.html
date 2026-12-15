@@ -121,6 +121,7 @@
 .hr-cell { position: relative; min-width: 0; }
 .hr-cell > .hr-hour { width: 100%; }
 .hr-hours-grid { align-items: start; }
+.hr-next-link { color: var(--status-color, #ccff00); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .hr-now-label { position: absolute; left: -4px; right: -4px; top: calc(100% + 4px); white-space: nowrap; --note-color: var(--hr-now, #ccff00); }   /* font / size come from the shared .sp-note; only the colour is set */
 .hr-grid-note { margin: 0; }
 /* ALL 12 buttons have the same height (the height of the ones with an emoji line); the time never wraps */
@@ -192,7 +193,7 @@
       </div>
       <button id="ppu-fit-btn" onclick="ppuFitObject()" style="width:100%; padding:10px; background:rgba(204,255,0,0.12); border:1px solid rgba(204,255,0,0.5); color:#ccff00; border-radius:8px; font-family:'Cinzel',serif; font-size:12px; letter-spacing:0.1em; cursor:pointer;">⊡ Fit object inside circle</button>
       <button onclick="ppuUpload()" id="ppu-upload-btn" style="width:100%; padding:14px; background:#00BFFF; color:#000073; font-family:'Cinzel',serif; font-size:13px; font-weight:700; border:none; border-radius:10px; cursor:pointer; letter-spacing:0.1em;">Save & Upload</button>
-      <div id="ppu-status" style="font-family:'Crimson Pro',serif; font-size:13px; color:rgba(255,255,255,0.7); font-style:italic; text-align:center; min-height:20px;"></div>
+      <div id="ppu-status" style="font-family:'Crimson Pro',serif; font-size:13px; color:rgba(255,255,255,0.7); font-style: normal; text-align:center; min-height:20px;"></div>
     </div>
     <button onclick="closePpuModal()" style="background:none; border:none; color:rgba(255,255,255,0.4); font-family:'Cinzel',serif; font-size:11px; cursor:pointer; letter-spacing:0.1em;">✕ Cancel</button>
   </div>
@@ -270,6 +271,7 @@
     <div class="sp-block">
       <p class="sp-hint hr-grid-note">Select an hour below to view its detailed analysis.</p>
       <div class="hr-hours-grid" id="hr-hours-grid"></div>
+      <p class="sp-hint hr-next-note" id="hr-next-note"></p>
     </div>
   </div>
   <div class="sp-footer" data-stat="visits_jikan"></div>
@@ -730,8 +732,19 @@ function hrMakeCell(x, data, onclick) {
   return cell;
 }
 var hrThen = null;
-function hrMarkNow() {
-  const grid = document.getElementById('hr-hours-grid');
+// Under the hour buttons: in Chinese Metaphysics the day changes at 23:00; the link opens the hours of the following day
+function hrNextNote() {
+  const el = document.getElementById('hr-next-note'); if (!el || !hrCurrent) return;
+  const nx = new Date(hrCurrent.y, hrCurrent.m - 1, hrCurrent.d + 1);
+  const ny = nx.getFullYear(), nm = nx.getMonth() + 1, nd = nx.getDate();
+  el.textContent = 'In Chinese Metaphysics a new day begins at 23:00, so the hours after 23:00 belong to the following day. \u2192 ';
+  const a = document.createElement('a'); a.href = '#'; a.className = 'hr-next-link';
+  a.textContent = 'Hours of ' + nd + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][nm - 1] + ' ' + ny;
+  a.onclick = function (e) { e.preventDefault(); hrOpenHours(ny, nm, nd); };
+  el.appendChild(a);
+}
+function hrMarkNow(gridEl) {      // gridEl: the grid to mark (default: the hours screen); only a date that is TODAY gets the current-hour highlight, note and glow
+  const grid = gridEl || document.getElementById('hr-hours-grid');
   if (!grid) return;
   grid.querySelectorAll('.hr-now-label').forEach(function (e) { e.remove(); });
   grid.querySelectorAll('.hr-now').forEach(function (e) { e.classList.remove('hr-now'); });
@@ -747,6 +760,7 @@ function hrMarkNow() {
   cells[idx].appendChild(lab);
 }
 setInterval(function () { if (hrCurrent && document.querySelector('.screen.active') && document.querySelector('.screen.active').id === 'screen-hour-hours') hrMarkNow();
+  const hp = document.getElementById('hr-hourpop'); if (hrCurrent && hp && hp.style.display === 'flex') hrMarkNow(document.getElementById('hr-hourpop-grid'));
 }, 30000);
 
 // One hour of the backend (cached); cb(data) gets the reply or {error}
@@ -793,6 +807,7 @@ function hrOpenHoursGo(y, m, d) {
           grid.appendChild(cell);
         });
         hrMarkNow();
+        hrNextNote();
         if (hrThen) { const bb = hrThen; hrThen = null; hrOpenHour(bb); }
       });
     });
@@ -986,6 +1001,7 @@ function hrPickHour() {
     const cell = hrMakeCell(x, hrHourCache[hrKey(hrCurrent) + '|' + x[0]], function () { pop.style.display = 'none'; hrOpenHour(x[0]); });
     grid.appendChild(cell);
   });
+  hrMarkNow(grid);                 // same as the first hour choice: the current hour is highlighted (today only)
   pop.style.display = 'flex';
 }
 function hrShowHour(data) {
