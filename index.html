@@ -678,8 +678,8 @@ function hrDecide(data) {
   out.top = top || ok;
   let bottom = ok;
   if (!ok) {
-    const keep = R.keep.some(function (k) { return hrHas(data, k.word, k.side); });
-    if (!keep) {
+    // [KEEP STANDARD] is no longer used: a colour never crosses to the other side — bad stars on the right always colour the bottom / right, whatever is on the left.
+    {
       // the longest word wins (破1 / 破2 contain 破), then the order of the file
       R.bad.slice().sort(function (x, y) { return y.word.length - x.word.length; }).forEach(function (b) { if (!bottom && hrHas(data, b.word, 'right')) bottom = b.bg; });
     }
