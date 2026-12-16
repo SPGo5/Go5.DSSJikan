@@ -528,7 +528,7 @@ function hrCacheSave(k, o) {
 let hrStarsCache = hrCacheLoad('jikan_stars_v1'), hrHourCache = hrCacheLoad('jikan_hours_v1'), hrHoursList = [];
 
 function hrPad2(n) { return (n < 10 ? '0' : '') + n; }
-function hrOffsetDate(off) { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + off); }
+function hrOffsetDate(off) { const t = SPGo.cmToday(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + off); }
 function hrKey(d) { return d.y + '-' + d.m + '-' + d.d; }
 function hrSavedEmail() { try { return (JSON.parse(localStorage.getItem('go_saved_user')) || {}).email || ''; } catch (e) { return ''; } }
 function hrBusyShow(t) { document.getElementById('hr-busy-text').textContent = t || 'Loading'; document.getElementById('hr-busy').classList.add('show'); }
@@ -583,7 +583,8 @@ function hrEnterDirect() {
   hrFsEnter();
   if (!hrTierOK()) { goTo('screen-hour-main'); return; }
   hrDirect = true;
-  const d = hrParamDate();
+  const d = hrParamDate(), tn = hrNowTarget();
+  if (d.y === tn.y && d.m === tn.m && d.d === tn.d) hrThen = tn.branch;      // opened from Kosame with today's date: straight to the hour you are in now
   history.replaceState({ spgoScreen: 'screen-hour-hours' }, '', location.pathname + location.search + location.hash);
   hrOpenHours(d.y, d.m, d.d);
 }
@@ -711,8 +712,7 @@ function hrColourButton(b, data) {
 // ── The hour you are in now (only when the date shown is today) ──
 function hrNowTarget() {
   const n = new Date(), h = n.getHours();
-  let day = new Date(n.getFullYear(), n.getMonth(), n.getDate());
-  if (h >= 23) day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);   // 23:00-01:00 = 子 of the next day
+  const day = SPGo.cmToday();      // 23:00-01:00 = 子 of the next day
   return { y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate(), branch: HR_BRANCHES.charAt(Math.floor(((h + 1) % 24) / 2)) };
 }
 function hrNowVars(node) {
@@ -736,11 +736,11 @@ function hrNextNote() {
   const el = document.getElementById('hr-next-note'); if (!el || !hrCurrent) return;
   const nx = new Date(hrCurrent.y, hrCurrent.m - 1, hrCurrent.d + 1);
   const ny = nx.getFullYear(), nm = nx.getMonth() + 1, nd = nx.getDate();
-  el.textContent = 'In Chinese Metaphysics a new day begins at 23:00, so the hours after 23:00 belong to the following day. \u2192 ';
+  el.textContent = 'In CM, a day begins at 23:00 on the previous day (\u22121) and ends at 22:59. See hours of ';
   const a = document.createElement('a'); a.href = '#'; a.className = 'hr-next-link';
-  a.textContent = 'Hours of ' + nd + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][nm - 1] + ' ' + ny;
+  a.textContent = nd + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][nm - 1] + ' ' + ny;
   a.onclick = function (e) { e.preventDefault(); hrOpenHours(ny, nm, nd); };
-  el.appendChild(a);
+  el.appendChild(a); el.appendChild(document.createTextNode(' here.'));
 }
 function hrMarkNow(gridEl) {      // gridEl: the grid to mark (default: the hours screen); only a date that is TODAY gets the current-hour highlight, note and glow
   const grid = gridEl || document.getElementById('hr-hours-grid');
