@@ -107,8 +107,6 @@
 .hr-arrow svg { width: 26px; height: 26px; }
 .hr-arrow svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .hr-arrow:disabled { opacity: 0.35; cursor: default; }
-.hr-pillars { display: flex; gap: 8px; width: 100%; }
-.hr-pillar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 2px 4px; }   /* information, not a button: no box, no border, no shade */
 .hr-cap { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
 .hr-han { font-size: 26px; color: #f5f0e8; text-shadow: 0 0 6px rgba(255,255,255,0.35); }
 
@@ -129,7 +127,6 @@
 .hr-hourbar { width: 100%; display: flex; align-items: center; gap: 10px; }
 .hr-hourbar .hr-hour-head { flex: 1; min-width: 0; }
 .hr-another { display: block; margin: 0 auto; width: 80%; max-width: 330px; padding: 14px 8px; font-family: "IM Fell English", serif; font-size: 17px; font-weight: 700; letter-spacing: 0.06em; }
-.hr-info .sp-clock { margin-top: calc(var(--space-block) - var(--space-in-block)); }   /* standard section spacing between the day pillars and the clock */
 .hr-more { width: 100%; max-width: 420px; }
 .hr-hour.hr-now { z-index: 3; transform: scale(1.07); box-shadow: 0 0 14px 5px rgba(var(--hr-now-rgb, 204,255,0), 0.9), 0 0 32px 10px rgba(var(--hr-now-rgb, 204,255,0), 0.45), inset 0 1px 0 rgba(255,255,255,0.25); animation: hrNow 2.2s ease-in-out infinite; }
 @keyframes hrNow { 0%, 100% { box-shadow: 0 0 12px 4px rgba(var(--hr-now-rgb, 204,255,0), 0.8), 0 0 26px 8px rgba(var(--hr-now-rgb, 204,255,0), 0.35), inset 0 1px 0 rgba(255,255,255,0.25); } 50% { box-shadow: 0 0 20px 7px rgba(var(--hr-now-rgb, 204,255,0), 1), 0 0 42px 14px rgba(var(--hr-now-rgb, 204,255,0), 0.55), inset 0 1px 0 rgba(255,255,255,0.25); } }
@@ -852,22 +849,7 @@ function hrBuildInfo(box, data) {
   bar.appendChild(arrow(HR_ARROW_RIGHT, 'Next day', 1));
   box.appendChild(bar);
   const g = data.ganzhi || {};
-  const pil = mk('hr-pillars');
-  [['Day', g.day], ['Month', g.month], ['Year', g.year], ['12DO', data.twelveDO]].forEach(function (x) {
-    if (!x[1]) return;
-    const b = mk('hr-pillar');
-    b.appendChild(mk('hr-cap', x[0]));
-    const el = hrGlossEl(x[1]);
-    if (x[0] === '12DO') {     // 12DO is secondary info: light blue (--color-message), unless a colour rule (破 / 閉 red...) already painted it
-      const h = el.querySelector('.hr-han');
-      if (h && !h.style.color) { h.style.color = 'var(--color-message)'; h.classList.add('glow-crisp'); }
-      if (h) h.style.fontFamily = 'var(--font-han-2)';
-    }
-    b.appendChild(el);
-    pil.appendChild(b);
-  });
-  box.appendChild(pil);
-  box.appendChild(SPGo.clock());      // real time of the device, blinking colon
+  box.appendChild(SPGo.pillars({ day: g.day, month: g.month, year: g.year, twelveDO: data.twelveDO, compact: true, clock: true, gloss: hrGlossEl }));   // order, looks, 12DO and clock come from the shared SPGo.pillars
 }
 
 
