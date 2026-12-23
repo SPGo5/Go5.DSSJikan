@@ -65,7 +65,6 @@
 #logout-popup button.btn-blue { border-color: rgba(0,191,255,0.4); color: rgba(0,191,255,0.85); }
 #screen-hour-login { background: linear-gradient(180deg, #000073 0%, #00004a 100%); justify-content: center; text-align: center; }
 .sp-header[data-home] .sp-header-logo { cursor: pointer; }   /* logo on the inner screens: back to the previous page */
-.hr-go { width: 66%; max-width: 277px; padding: 14px 0; font-family: 'IM Fell English', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 8px; }
 .hr-pop-sub { font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 0.06em; color: var(--navy); margin-bottom: 10px; }
 .hr-pop-sub { color: rgba(0,229,255,0.6); }
 
@@ -250,7 +249,6 @@
   </div>
   <div class="section-divider"></div>
   <div id="hr-picker" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
-  <button class="sp-btn hr-go" id="hr-go" type="button" onclick="hrGo()">Show Hours</button>
   </div>
   <div class="sp-footer" data-stat="visits_jikan"></div>
 </div>
@@ -1063,7 +1061,8 @@ function hrStart() {
   hrPicker = SPGo.datePicker({
     mount: document.getElementById('hr-picker'), label: 'Or pick another date:', weekStart: 1, years: SPGo.yearsOpt('hours'),
     selected: function () { return hrCurrent; },
-    onPick: function () { hrGo(); }
+    onPick: function () { hrGo(); },
+    onLookup: function () { hrGo(); }
   });
   hrUpdateQuickLabels();
   hrLoadDict(); hrLoadColors(); hrReady = Promise.all([hrLoadHours(), hrLoadRules()]);
