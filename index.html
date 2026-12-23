@@ -583,7 +583,7 @@ function hrEnterDirect() {
   history.replaceState({ spgoScreen: 'screen-hour-hours' }, '', location.pathname + location.search + location.hash);
   hrOpenHours(d.y, d.m, d.d);
 }
-function hrFsEnter() { if (hrFsOK() && !hrFsOn()) hrFsToggle(); }
+function hrFsEnter() { SPGo.fsAuto(); }   // automatic full screen: phones only (shared rule)
 
 // ── Date selection (own page) ──
 function hrUpdateQuickLabels() {
