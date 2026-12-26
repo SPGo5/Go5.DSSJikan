@@ -11,7 +11,7 @@
 [TOP]
 # Override the TOP of the button. If both are present, the one HIGHER in this list is used. (Move the lines to change who wins.)
 貴登 | left | #ffff00
-乙 | left | #ccff66
+乙 | left | #0ff007
 #
 # ───────────────────────────────────────────────────────────
 [BAD STARS]
