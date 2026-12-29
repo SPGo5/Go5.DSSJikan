@@ -894,30 +894,11 @@ function hrGlossEl(text) {
 }
 
 
-const HR_COLOR_RULES_BUILTIN = [['中宮', '#000000'], ['Y.G.', '#ff5f15'], ['轉', '#ff0000'], ['廢', '#ff0000'], ['閉', '#ff6161'], ['破', '#ff6161']];
-let hrColorRules = HR_COLOR_RULES_BUILTIN.slice();
-function hrLoadColors() {
-  return fetch('/Go5.SHARED/textcolors.txt', { cache: 'no-cache' })
-    .then(function (r) { return r.ok ? r.text() : ''; })
-    .catch(function () { return ''; })
-    .then(function (txt) {
-      const rules = [];
-      txt.split(/\r?\n/).forEach(function (l) {
-        l = l.trim();
-        if (!l || l.charAt(0) === '#') return;
-        const p = l.split('|').map(function (x) { return x.trim(); });
-        if (p[0] && /^#[0-9a-fA-F]{3,8}$/.test(p[1] || '')) rules.push([p[0], p[1]]);
-      });
-      if (rules.length) hrColorRules = rules;
-    });
-}
+// Text colour rules: Go5.SHARED/textcolors.txt, read by the ONE shared reader (SPGo.textColorsLoad / SPGo.textColor in spgo-extras.js)
+function hrLoadColors() { return SPGo.textColorsLoad(); }
+function hrColorFor(text) { return SPGo.textColor(text); }
 // Compare in a normalised form: compatibility characters (e.g. ㊥ = 中), invisible marks and a leading BOM are ignored
 function hrNorm(s) { return String(s).replace(/^\uFEFF/, '').normalize('NFKC').replace(/[\u200B-\u200D\uFE0E\uFE0F\uFEFF]/g, ''); }
-function hrColorFor(text) {
-  const t = hrNorm(text);
-  for (let i = 0; i < hrColorRules.length; i++) if (t.indexOf(hrNorm(hrColorRules[i][0])) !== -1) return hrColorRules[i][1];
-  return '';
-}
 // Colour an element by its text; coloured text also gets the crisp glow (shared CSS: .glow-crisp / .glow-crisp-dark)
 function hrPaint(el, text) {
   const c = hrColorFor(text);
